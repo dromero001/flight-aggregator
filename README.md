@@ -304,3 +304,4 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   7. [Plans, a review protocol and the foundations run](docs/ai/sessions/07-plans-review-protocol-and-foundations.md)
   8. [The domain plan, its review and its run](docs/ai/sessions/08-domain-plan-and-run.md)
   9. [Lost sessions, recovery, and the plans to the delivery](docs/ai/sessions/09-lost-sessions-and-recovery.md)
+  10. [An assumption recorded but never verified: no date filter](docs/ai/sessions/10-unverified-date-filter-assumption.md)
