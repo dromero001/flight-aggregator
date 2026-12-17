@@ -279,6 +279,7 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   - [5 — Search API](docs/planning/plans/2026-11-15-search-api.md)
   - [6 — Dashboard](docs/planning/plans/2026-11-15-dashboard.md)
   - [7 — Observability and delivery](docs/planning/plans/2026-11-15-observability-and-delivery.md)
+  - [Date filter and a 3-month horizon](docs/planning/plans/2026-12-17-date-filter.md) (after delivery)
 - [Increments](docs/planning/increments.md): each plan and delivery group with its tag, first and closing commit, review verdicts and CI run
 - [Continuation point](docs/planning/continuation.md): what is in flight and what comes next, for a session that takes over
 - [Extras backlog](docs/planning/extras-backlog.md): extras proposed during plans 5, 6 and 7 and on delivery day: those built later in G1 to G4a, those still out with their reasons, and the Minors the reviews deferred
@@ -290,6 +291,7 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   - [2026-11-15, plan 6 (dashboard)](docs/planning/progress/2026-11-15-dashboard.md)
   - [2026-11-15, plan 7 (observability and delivery)](docs/planning/progress/2026-11-15-observability-and-delivery.md)
   - [2026-11-16, E9: the clean-clone check on Windows](docs/planning/progress/e9-windows-check.md)
+  - [2026-12-17, the date filter](docs/planning/progress/2026-12-17-date-filter.md)
 
 ### 3. AI usage — how the agent was steered
 - [How this project uses AI](docs/ai/README.md): the process, the skills, plugins and hooks, and why each one
@@ -305,3 +307,4 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   8. [The domain plan, its review and its run](docs/ai/sessions/08-domain-plan-and-run.md)
   9. [Lost sessions, recovery, and the plans to the delivery](docs/ai/sessions/09-lost-sessions-and-recovery.md)
   10. [An assumption recorded but never verified: no date filter](docs/ai/sessions/10-unverified-date-filter-assumption.md)
+  11. [A departure date filter and a 3-month horizon](docs/ai/sessions/11-date-filter.md)
