@@ -41,6 +41,14 @@ class DatasetGeneratorTest {
   }
 
   @Test
+  void theDefaultWindowReachesThreeMonthsAhead() {
+    var ninetiethDay = LocalDate.of(2026, 11, 13).plusDays(89);
+
+    assertThat(dataset.validLegs())
+        .anyMatch(leg -> leg.departure().toLocalDate().equals(ninetiethDay));
+  }
+
+  @Test
   void includesLegsThatHaveAlreadyDepartedAtTheClockInstant() {
     assertThat(dataset.validLegs()).anyMatch(leg -> leg.departure().toInstant().isBefore(NOW));
   }

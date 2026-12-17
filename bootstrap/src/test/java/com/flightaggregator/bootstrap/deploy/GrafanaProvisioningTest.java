@@ -9,12 +9,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,6 +44,9 @@ class GrafanaProvisioningTest {
 
   /** Mounted by compose where the dashboards' provider reads them. */
   private static final String DASHBOARDS = "../deploy/grafana/dashboards";
+
+  /** The ingestion alert rules Prometheus loads (AlertRulesTest). */
+  private static final String INGESTION_RULES = "../deploy/prometheus/rules/ingestion.rules.yaml";
 
   /** The dashboard, by the fixed uid its file sets. */
   private static final String DASHBOARD = "/api/dashboards/uid/flight-aggregator";
@@ -359,21 +367,43 @@ class GrafanaProvisioningTest {
     }
   }
 
+  /**
+   * The Partitions tile turns red where PartitionHorizonShort fires, so the horizon (spec 4.3) is
+   * changed in one place and the other follows or this fails.
+   */
+  @Test
+  void showsThePartitionHorizonRedWhereItsAlertFires() throws IOException, InterruptedException {
+    Matcher rule =
+        Pattern.compile("max\\(ingestion_partitions_days_ahead\\) < (\\d+)")
+            .matcher(Files.readString(Path.of(INGESTION_RULES)));
+    assertThat(rule.find()).as("PartitionHorizonShort's threshold").isTrue();
+
+    JsonNode steps = override(panel("Partitions"), "A", "thresholds").orElseThrow().path("steps");
+
+    assertThat(steps.valueStream().map(step -> step.path("color").asString()).toList())
+        .containsExactly("red", "green");
+    assertThat(steps.get(1).path("value").asInt()).isEqualTo(Integer.parseInt(rule.group(1)));
+  }
+
   /** A stat tile that shows a gauge: its panel, its query and its colour when unknown. */
   private record GaugeTile(String panel, String refId, String unknownColour) {}
 
   /** The value mappings of a panel's query: an override of its refId's, or the panel's own. */
   private static JsonNode mappings(JsonNode panel, String refId) {
+    return override(panel, refId, "mappings").orElse(panel.at("/fieldConfig/defaults/mappings"));
+  }
+
+  /** The value a panel's override for one query's refId gives a field property, if it has one. */
+  private static Optional<JsonNode> override(JsonNode panel, String refId, String property) {
     return panel
         .at("/fieldConfig/overrides")
         .valueStream()
         .filter(override -> override.at("/matcher/id").asString("").equals("byFrameRefID"))
         .filter(override -> override.at("/matcher/options").asString("").equals(refId))
         .flatMap(override -> override.path("properties").valueStream())
-        .filter(property -> property.path("id").asString("").equals("mappings"))
-        .map(property -> property.path("value"))
-        .findFirst()
-        .orElse(panel.at("/fieldConfig/defaults/mappings"));
+        .filter(candidate -> candidate.path("id").asString("").equals(property))
+        .map(candidate -> candidate.path("value"))
+        .findFirst();
   }
 
   /** What a mapping list shows for NaN and for no value: its text and colour, empty if neither. */

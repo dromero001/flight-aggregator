@@ -33,8 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration(proxyBeanMethods = false)
 class PersistenceConfig {
 
-  /** Day partitions ahead of today: the 30-day horizon plus 7 days, should a run fail (§4.3). */
-  private static final int PARTITION_DAYS_AHEAD = 37;
+  /** Day partitions ahead of today: the 90-day horizon plus 7 days, should a run fail (§4.3). */
+  private static final int PARTITION_DAYS_AHEAD = 97;
 
   @Bean
   OfferStore offerStore(DataSourceTransactionManager transactions) {

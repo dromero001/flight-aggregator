@@ -86,11 +86,11 @@ tests:
             exp_annotations:
               summary: No instance has reported its failed ingestion runs for 15 minutes
 
-  - name: PartitionHorizonShort fires below 34 days ahead, and not at 37 or 34
+  - name: PartitionHorizonShort fires below 94 days ahead, and not at 97 or 94
     interval: 1m
     input_series:
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.7:8079"}'
-        values: '37x4 34x4 33x4'
+        values: '97x4 94x4 93x4'
     alert_rule_test:
       - eval_time: 4m
         alertname: PartitionHorizonShort
@@ -103,25 +103,25 @@ tests:
         exp_alerts:
           - exp_labels: {}
             exp_annotations:
-              summary: The partitions reach only 33 days ahead
+              summary: The partitions reach only 93 days ahead
 
-  - name: PartitionHorizonShort stays quiet with one instance at 37 and another at 33
+  - name: PartitionHorizonShort stays quiet with one instance at 97 and another at 93
     interval: 1m
     input_series:
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.7:8079"}'
-        values: '37x5'
+        values: '97x5'
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.8:8079"}'
-        values: '33x5'
+        values: '93x5'
     alert_rule_test:
       - eval_time: 5m
         alertname: PartitionHorizonShort
         exp_alerts: []
 
-  - name: PartitionHorizonShort fires at 33 on one instance beside a restarted one at NaN
+  - name: PartitionHorizonShort fires at 93 on one instance beside a restarted one at NaN
     interval: 1m
     input_series:
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.7:8079"}'
-        values: '33x5'
+        values: '93x5'
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.8:8079"}'
         values: 'NaN+0x5'
     alert_rule_test:
@@ -130,7 +130,7 @@ tests:
         exp_alerts:
           - exp_labels: {}
             exp_annotations:
-              summary: The partitions reach only 33 days ahead
+              summary: The partitions reach only 93 days ahead
 
   - name: PartitionHorizonShort fires after 15 minutes of NaN on every instance
     interval: 1m
@@ -151,11 +151,11 @@ tests:
             exp_annotations:
               summary: The partition horizon has been unknown on every instance for 15 minutes
 
-  - name: PartitionHorizonShort stays quiet with one instance at 37 and a restarted one at NaN
+  - name: PartitionHorizonShort stays quiet with one instance at 97 and a restarted one at NaN
     interval: 1m
     input_series:
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.7:8079"}'
-        values: '37x20'
+        values: '97x20'
       - series: 'ingestion_partitions_days_ahead{job="app", instance="172.18.0.8:8079"}'
         values: 'NaN+0x20'
     alert_rule_test:
