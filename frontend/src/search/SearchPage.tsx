@@ -32,7 +32,7 @@ export function SearchPage() {
   return (
     <div className={styles.page}>
       <h1>Find flights</h1>
-      <FilterBar criteria={criteria} errors={errors} onSubmit={search} />
+      <FilterBar criteria={criteria} today={today} errors={errors} onSubmit={search} />
       <SortTabs value={criteria.sort} onChange={sortBy} />
       {valid && criteria.departureDate && (
         <PriceStrip

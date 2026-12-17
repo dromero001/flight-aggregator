@@ -12,7 +12,7 @@
 - Q3: the mocks' window grows from 30 to 90 days and is recalibrated to about one million itineraries (lower density), so the measured run time, memory and refresh figures stay valid.
 - Q4: the API refuses only a malformed date (400); a past or far date returns no flights. The dashboard never lets the customer pick a day before today; a day past the horizon shows *"We can only show flights from today to 3 months ahead"* and the search is not sent.
 - Q5: the horizon is 90 days: `windowDays = 90` in the mocks, `HORIZON_DAYS = 90` in the dashboard.
-- Q6: the calendar shows only with a date chosen; seven days centred on it, shifted to stay within today and today + 90; each day's lowest price under the same filters (sort ignored), "—" for a day without flights and not clickable; a click changes `departureDate`; `GET /api/itineraries/calendar` with the search's validated parameters, answering `[{date, lowestPrice | null}]` (built with `lowestPrice` left out on a day without flights, as `RepriceResponse` leaves out `previousPrice`, so the generated type is `lowestPrice?: Price`; Task 3); no cache until a measurement on the real volume asks for one, then through `SearchCache`; a failed calendar hides the strip and never breaks the search.
+- Q6: the calendar shows only with a date chosen; seven days centred on it, shifted to stay within today and today + 90 (built as today to today + 89: the 90 days the providers sell, today included; Task 4, step 13); each day's lowest price under the same filters (sort ignored), "—" for a day without flights and not clickable; a click changes `departureDate`; `GET /api/itineraries/calendar` with the search's validated parameters, answering `[{date, lowestPrice | null}]` (built with `lowestPrice` left out on a day without flights, as `RepriceResponse` leaves out `previousPrice`, so the generated type is `lowestPrice?: Price`; Task 3); no cache until a measurement on the real volume asks for one, then through `SearchCache`; a failed calendar hides the strip and never breaks the search.
 - Q7: one pull request from `wip/date-filter`, carrying session 10 too, merged with a merge commit, then tagged `v1.3.0`.
 - Extras approved: the price calendar, the user manual's screenshots and PDF redone, the `v1.3.0` tag.
 
@@ -37,7 +37,7 @@
 - Measured on the real volume; cached through `SearchCache` only if it is slow.
 
 ### Task 4 — The dashboard
-- A date field in the filter bar, kept in the URL; `min` today and `max` today + `HORIZON_DAYS` in the browser's local date.
+- A date field in the filter bar, kept in the URL; `min` today and `max` the last day sold, today + `HORIZON_DAYS` − 1, in the browser's local date.
 - Validation: a past day is an error and the search is not sent; a day past the horizon shows *"We can only show flights from today to 3 months ahead"*.
 - The calendar strip above the results when a date is chosen: seven days with their lowest price or "—"; a click changes the date; hidden if its request fails.
 - Unit tests, an end-to-end test with Playwright and axe.

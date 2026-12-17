@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
@@ -11,6 +11,7 @@ import { axe } from '../test/axe';
 import { server } from '../test/server';
 import { addDays, localToday } from './days';
 import { SearchPage } from './SearchPage';
+import { PRICE_CALENDAR } from './usePriceCalendar';
 
 const CALENDAR = '*/api/itineraries/calendar';
 const EMPTY_PAGE: SearchResponse = { itineraries: [], nextCursor: null, inventoryChanged: false };
@@ -50,14 +51,16 @@ function Location() {
 }
 
 function renderAt(url: string) {
-  return render(
-    <QueryClientProvider client={createQueryClient()}>
+  const queryClient = createQueryClient();
+  const rendered = render(
+    <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[url]}>
         <SearchPage />
         <Location />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { ...rendered, queryClient };
 }
 
 const today = localToday();
@@ -82,6 +85,8 @@ test('shows the lowest price of each day around the chosen date', async () => {
   expect(days).toHaveLength(7);
   expect(days[1]).toHaveTextContent('€120.50');
   expect(days[0]).toHaveTextContent('—');
+  // A day without flights offers nothing to click (Q6).
+  expect(within(days[0]).queryByRole('button')).not.toBeInTheDocument();
   expect(Object.fromEntries(asked[0])).toEqual({
     origin: 'MAD',
     destination: 'JFK',
@@ -122,20 +127,29 @@ test('hides the strip when the calendar fails, and still shows the flights', asy
     http.get('*/api/itineraries', () =>
       HttpResponse.json({ ...EMPTY_PAGE, itineraries: [direct()] }),
     ),
-    http.get(CALENDAR, () =>
-      HttpResponse.json(
+    http.get(CALENDAR, ({ request }) => {
+      asked.push(new URL(request.url).searchParams);
+      return HttpResponse.json(
         { type: 'about:blank', title: 'Error', status: 503, detail: 'Try later' },
         {
           status: 503,
           headers: { 'Content-Type': 'application/problem+json', 'Retry-After': '60' },
         },
-      ),
-    ),
+      );
+    }),
   );
-  renderAt(`/?origin=MAD&departureDate=${addDays(today, 10)}`);
+  const { queryClient } = renderAt(`/?origin=MAD&departureDate=${addDays(today, 10)}`);
 
   const flights = await screen.findByRole('region', { name: 'Flights' });
   expect(await within(flights).findAllByRole('listitem')).toHaveLength(1);
+  // The 503 has been answered and not retried, so the strip is absent for the failure, not because
+  // it is still loading.
+  await waitFor(() => {
+    expect(
+      queryClient.getQueryCache().findAll({ queryKey: [PRICE_CALENDAR] })[0]?.state.status,
+    ).toBe('error');
+  });
+  expect(asked).toHaveLength(1);
   expect(screen.queryByRole('navigation', { name: 'Prices by day' })).not.toBeInTheDocument();
 });
 
@@ -168,4 +182,54 @@ test('has no accessibility violations with the strip shown', async () => {
 
   await screen.findByRole('navigation', { name: 'Prices by day' });
   expect(await axe(container)).toHaveNoViolations();
+});
+
+/** A keyboard user who picks a day keeps the focus on it while the new week loads and after. */
+test('keeps the focus on a day picked with the keyboard', async () => {
+  const user = userEvent.setup();
+  const chosen = addDays(today, 10);
+  const later = addDays(today, 12);
+  server.use(
+    http.get(CALENDAR, ({ request }) => {
+      const first = new URL(request.url).searchParams.get('firstDate') ?? '';
+      return HttpResponse.json(week(first, { [chosen]: '200.00', [later]: '99.00' }));
+    }),
+  );
+  renderAt(`/?origin=MAD&departureDate=${chosen}`);
+  const strip = await screen.findByRole('navigation', { name: 'Prices by day' });
+
+  within(strip)
+    .getByRole('button', { name: /€99\.00/ })
+    .focus();
+  await user.keyboard('{Enter}');
+
+  await waitFor(() => {
+    expect(
+      within(screen.getByRole('navigation', { name: 'Prices by day' })).getByRole('button', {
+        current: 'date',
+      }),
+    ).toHaveFocus();
+  });
+});
+
+/** "Reload" reads a new generation (Q4-A), so the strip's prices are read again with the flights. */
+test('reads the prices again on Reload', async () => {
+  const user = userEvent.setup();
+  server.use(
+    http.get('*/api/itineraries', ({ request }) =>
+      new URL(request.url).searchParams.get('cursor') === 'page-2'
+        ? HttpResponse.json({ ...EMPTY_PAGE, itineraries: [direct()], inventoryChanged: true })
+        : HttpResponse.json({ ...EMPTY_PAGE, itineraries: [direct()], nextCursor: 'page-2' }),
+    ),
+  );
+  renderAt(`/?origin=MAD&departureDate=${addDays(today, 10)}`);
+  await screen.findByRole('navigation', { name: 'Prices by day' });
+  await user.click(await screen.findByRole('button', { name: 'Load more' }));
+
+  await user.click(await screen.findByRole('button', { name: 'Reload' }));
+
+  await waitFor(() => {
+    expect(asked).toHaveLength(2);
+  });
+  expect(asked[1].toString()).toBe(asked[0].toString());
 });

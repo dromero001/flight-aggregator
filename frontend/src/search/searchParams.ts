@@ -1,4 +1,4 @@
-import { lastDay, localToday } from './days';
+import { isDay, lastDay } from './days';
 
 export type SortOrder = 'price' | 'departure' | 'duration';
 
@@ -51,7 +51,7 @@ const RULES: Record<FilterField, Check> = {
   ),
   // Session 11, Q4: never a day before the system's own date, nor past the providers' horizon.
   departureDate: (value, today) => {
-    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return 'Enter a date like 2027-02-14';
+    if (!isDay(value)) return 'Enter a date like 2027-02-14';
     if (value < today) return 'Choose today or a later date';
     if (value > lastDay(today)) {
       return 'We can only show flights from today to 3 months ahead';
@@ -76,10 +76,10 @@ function normalise(field: FilterField, raw: string | null): string {
   return field === 'departureDate' ? value : value.toUpperCase();
 }
 
-/** `today` is the browser's own date unless a caller (a test) gives another. */
+/** `today` is the day the date rules read: the page passes the browser's own (session 11, Q4). */
 export function parseSearch(
   params: URLSearchParams,
-  today: string = localToday(),
+  today: string,
 ): {
   criteria: SearchCriteria;
   errors: FieldErrors;

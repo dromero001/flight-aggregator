@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { api, bodyOf } from '../api/client';
 import type { SearchResponse } from '../api/types';
 import type { SearchCriteria } from './searchParams';
+import { PRICE_CALENDAR } from './usePriceCalendar';
 
 /** The cache key of one search: its filters and sort, not its pages. */
 function itinerarySearchKey(criteria: SearchCriteria) {
@@ -40,9 +41,13 @@ export function useItinerarySearch(criteria: SearchCriteria, enabled: boolean) {
 export function useSearchResets() {
   const queryClient = useQueryClient();
   return {
-    /** "Reload" (Q4-A): drops every loaded page and reads the first one on the current generation. */
+    /**
+     * "Reload" (Q4-A): drops every loaded page and reads the first one on the current generation,
+     * and the price calendar's weeks with it, so the strip's prices are of that generation too.
+     */
     reload: (criteria: SearchCriteria) => {
       void queryClient.resetQueries({ queryKey: itinerarySearchKey(criteria), exact: true });
+      void queryClient.resetQueries({ queryKey: [PRICE_CALENDAR] });
     },
     /**
      * The same search submitted again keeps its key, so nothing would be asked; if it failed (a

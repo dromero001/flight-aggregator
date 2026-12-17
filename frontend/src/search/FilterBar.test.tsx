@@ -6,9 +6,13 @@ import { axe } from '../test/axe';
 import { AIRPORT_CITIES } from './airports';
 import { FilterBar } from './FilterBar';
 
+/** The browser's own date, as the page passes it. */
+const TODAY = '2027-01-10';
+
 test('has no accessibility violations while a field is invalid', async () => {
   const { container } = render(
     <FilterBar
+      today={TODAY}
       criteria={{ origin: 'MADR', sort: 'price' }}
       errors={{ origin: 'Enter a 3-letter airport code, like MAD' }}
       onSubmit={vi.fn()}
@@ -19,7 +23,7 @@ test('has no accessibility violations while a field is invalid', async () => {
 });
 
 test('labels every control', () => {
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 
   // A text field with suggestions (a `list`) is a combobox.
   for (const name of ['From', 'To', 'Airline']) {
@@ -42,7 +46,7 @@ function suggestionsOf(field: HTMLElement): [string, string | null][] {
 }
 
 test("suggests the dataset's airports in From, by code and city", () => {
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 
   const suggestions = suggestionsOf(screen.getByLabelText('From'));
 
@@ -52,7 +56,7 @@ test("suggests the dataset's airports in From, by code and city", () => {
 });
 
 test("suggests the dataset's airports in To, the same list as From", () => {
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 
   expect(screen.getByLabelText('To')).toHaveAttribute(
     'list',
@@ -61,7 +65,7 @@ test("suggests the dataset's airports in To, the same list as From", () => {
 });
 
 test("suggests the dataset's airlines in Airline, by code and name", () => {
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 
   const suggestions = suggestionsOf(screen.getByLabelText('Airline'));
 
@@ -73,7 +77,7 @@ test("suggests the dataset's airlines in Airline, by code and name", () => {
 test('submits every filter, the departure date included', async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
 
   await user.type(screen.getByLabelText('From'), 'mad');
   await user.type(screen.getByLabelText('To'), 'JFK');
@@ -94,7 +98,7 @@ test('submits every filter, the departure date included', async () => {
 test("sends a city typed in From as its airport's code", async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
 
   await user.type(screen.getByLabelText('From'), 'madrid');
   await user.click(screen.getByRole('button', { name: 'Search' }));
@@ -105,7 +109,7 @@ test("sends a city typed in From as its airport's code", async () => {
 test("sends a city typed in To as its airport's code", async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
 
   await user.type(screen.getByLabelText('To'), 'New York');
   await user.click(screen.getByRole('button', { name: 'Search' }));
@@ -116,7 +120,7 @@ test("sends a city typed in To as its airport's code", async () => {
 test('sends a city typed with spaces around it as its airport code', async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
 
   await user.type(screen.getByLabelText('From'), ' Mexico City ');
   await user.click(screen.getByRole('button', { name: 'Search' }));
@@ -127,7 +131,7 @@ test('sends a city typed with spaces around it as its airport code', async () =>
 test("sends an airline's name typed in Airline, in any case and with spaces, as its code", async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
 
   await user.type(screen.getByLabelText('Airline'), ' air europa ');
   await user.click(screen.getByRole('button', { name: 'Search' }));
@@ -137,10 +141,7 @@ test("sends an airline's name typed in Airline, in any case and with spaces, as 
 
 /** Session 11, Q4 and Q5: the date picker offers only today to 90 days ahead. */
 test('offers departure dates from today to the horizon', () => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2027, 0, 10, 9, 0));
-  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
-  vi.useRealTimers();
+  render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 
   const date = screen.getByLabelText('Date');
   expect(date).toHaveAttribute('min', '2027-01-10');
