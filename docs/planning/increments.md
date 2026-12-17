@@ -34,3 +34,4 @@ Plans 0 to 4 have none: they ran on `main`, before task branches were pushed. Ea
 - **G1:** `wip/g1`. **G2:** `wip/g2`. **G3:** `wip/g3-extras`. **G4a:** `wip/g4a-extras`. This file: `wip/increments`. The documentation audit before `v1.1.0`: `wip/docs-audit`.
 - **Date filter (`v1.3.0`):** `wip/date-filter`, one branch for the whole plan, with session 10's record (the user's decision, [session 11](../ai/sessions/11-date-filter.md), Q7).
 - **Re-price result metric (`v1.4.0`):** `wip/reprice-result-metric`.
+- **User manual for `v1.4.0` (`v1.4.1`):** `wip/manual-v1.4.0`.

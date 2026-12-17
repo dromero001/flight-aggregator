@@ -56,8 +56,9 @@ async function shot(target, name, options = {}) {
   console.log('saved', name);
 }
 
-/** Waits for the search's status line to count the results. */
+/** Waits for the search's status line to count the results, once no search is loading. */
 async function waitResults(page) {
+  await page.getByText('Loading flights…').waitFor({ state: 'hidden' });
   await page.getByRole('status').filter({ hasText: /Showing|No flights/ }).first().waitFor();
 }
 

@@ -22,7 +22,7 @@ main(async () => {
   try {
     compose('-f', 'compose.yaml', '-f', override, 'up', '-d', '--no-deps', '--no-build', 'mock-gds');
     await mockHealthy();
-    // Direct flights: one leg, so a card whose only seller is Beta has nothing else to confirm it.
+    // A route with flights enough each day for a same-day alternative to a card only Beta sells.
     await page.goto(`${DASHBOARD}/?origin=MAD&destination=LHR&sort=departure`);
     await waitResults(page);
     for (let i = 0; i < ATTEMPTS && !found; i++) {
