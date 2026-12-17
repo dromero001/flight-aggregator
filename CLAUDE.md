@@ -7,7 +7,7 @@ These rules apply to every AI agent (main session and subagents) working in this
 - Decision history: `docs/ai/sessions/`. Implementation plans: `docs/planning/plans/`. Progress reports: `docs/planning/progress/`.
 - Documentation is split in three blocks, each indexed from `README.md`: `docs/architecture/` (what is built), `docs/planning/` (spec, plans, progress) and `docs/ai/` (how the agent is used); the user-facing manual, `docs/user-manual/`, sits apart from them. Add every new document to its block and to the README index.
 - How the agent is used, and its skills, plugins and hooks: `docs/ai/README.md`.
-- **Scope:** read `.claude/skills/brief-scope/SKILL.md` before proposing or building anything, and follow its output contract. Only what the brief requires or the user has decided goes in, each line with its source; every proposal ends with a "⚠ Extras — your call" section, and extras stay out until the user approves them.
+- **Scope:** read `.claude/skills/brief-scope/SKILL.md` before proposing or building anything, and follow its output contract. Only what the brief requires or the user has decided goes in, each line with its source; every proposal ends with a "⚠ Extras — your call" section and a "❓ Domain-expected — to ask" section; extras stay out until the user approves them, and what any user of the domain expects is asked, never settled silently as a non-goal.
 
 ## Test-driven development (non-negotiable)
 - Use the `superpowers:test-driven-development` skill for every production change.
