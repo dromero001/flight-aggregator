@@ -38,11 +38,6 @@ Plan: [date filter and a 3-month horizon](../plans/2026-12-17-date-filter.md). D
 - **Code reviewer: APPROVED**, four Minors. M1: `SearchCriteria` now has five positional `Optional`s, and the calendar needs the filters without the sort; extract `SearchFilters` and one shared filter-to-SQL mapping **at the start of Task 3**. M2: the partition test's pattern could not see a scan of the DEFAULT partition. M3: a date-only search by price walks the neighbouring days' price indexes to their end (19–32 ms warm, 300 ms cold on 1,061,000 rows); record it with Task 5's measurements, with statistics on the local-date expression as the cheapest remedy if needed. M4: the plan's −12/+14 h line.
 - **Fix round 1:** `SearchParametersTest.acceptsADayAlreadyGoneOrPastTheHorizon` (2020-01-01, 9999-12-31) and `explainsTheDateItExpects` (the exact 400 text). They pass on the code as it is, so they were checked by mutation: a parser refusing days before today or after today + 90 turned both cases red (`InvalidParameterException: departureDate must be a date like 2027-02-14`), then the parser was restored. The partition test now matches any partition name, DEFAULT included; the test's Javadoc and the plan say ±18 h. Code M1 is taken up at the start of Task 3; code M3 goes to Task 5's measurements.
 
-### For the user to decide
-
-- **Should the re-price alternative stay on the chosen day?** `RepriceItineraryService` still offers the next cheapest confirmable itinerary of the route on any day, as before the date filter (the user manual shows an alternative leaving on another day). Now that the customer picks the day, the alternative could be limited to the chosen itinerary's local departure day. Raised by the functional reviewer of Task 2; nothing changes until the user decides.
-- **Re-review of fix round 1 (`edd60ff`): functional APPROVED** (code APPROVED on `22da6af`, production code unchanged since). Task 2 is done. Open for the end-of-plan review: code M3 (with Task 5's measurements). Pending for the user: the re-price alternative's day (asked on 2026-12-17).
-
 ## Task 3 — the price calendar endpoint
 
 ### Evidence (red → green)
@@ -67,6 +62,18 @@ Plan: [date filter and a 3-month horizon](../plans/2026-12-17-date-filter.md). D
 
 - **Re-review of fix round 1 (`45d9c39`): functional APPROVED** (code APPROVED on `748def9`). New Minor M5: session 11's Q6 entry had been reworded to "the search's caching mechanism"; restored to `SearchCache`, the words of the accepted proposal, so it matches the plan. Task 3 is done. Open for the end-of-plan review: functional M2, M4; code M1, M2, M4, M5, M7, M9.
 
+### Measurement (Q6: cache only if a measurement asks for it)
+
+`EXPLAIN (ANALYZE, BUFFERS)` of the calendar's query, read-only, on the compose stack's data (1,059,984 itineraries in the active slot `a`, a 30-day dataset), seven days from 2026-12-21:
+
+| Filters | Plan | Cold | Warm |
+|---|---|---|---|
+| None | parallel sequential scans of the 9 day partitions the bounds keep, about 270,000 rows grouped | 131 ms | 75 ms |
+| Origin MAD | — | 30 ms | 16 ms |
+| Route MAD–JFK | bitmap scans of the route indexes, 1,075 rows | 6.1 ms | 3.6 ms |
+
+All within the 2 s bound of a read; the route, the dashboard's usual search, takes a few milliseconds. The calendar without filters passes the "a few tens of milliseconds" given in Q6, so caching is put to the user (below) rather than built.
+
 ## Task 4 — the dashboard
 
 ### Evidence (red → green)
@@ -89,15 +96,67 @@ Vitest, one test at a time; a test that passed at once was checked by mutation a
 - `npm run verify`: 197 tests green, typecheck, lint, format.
 - **End to end** (Playwright, against compose): `search.spec.ts` "searches a departure date and another day from the prices around it" (every card leaves on the day in its origin's local time; a day picked from the strip moves the search and its cards to that day) and the dated page with its strip in `accessibility.spec.ts`'s axe states. A shared `e2e/days.ts` gives the browser's day. Run in Chromium against the rebuilt compose stack (`--no-deps`, the search and accessibility projects): 7 passed, before and after step 13. The stack's first run on the new dataset published 1,023,028 itineraries in 44.8 s, departures to 2027-03-17 in UTC.
 
-### Measurement (Q6: cache only if a measurement asks for it)
+## Task 5 — documentation, measurements and the user manual
 
-`EXPLAIN (ANALYZE, BUFFERS)` of the calendar's query, read-only, on the compose stack's data (1,059,984 itineraries in the active slot `a`, a 30-day dataset), seven days from 2026-12-21:
+### Measurements on the 90-day inventory
 
-| Filters | Plan | Cold | Warm |
-|---|---|---|---|
-| None | parallel sequential scans of the 9 day partitions the bounds keep, about 270,000 rows grouped | 131 ms | 75 ms |
-| Origin MAD | — | 30 ms | 16 ms |
-| Route MAD–JFK | bitmap scans of the route indexes, 1,075 rows | 6.1 ms | 3.6 ms |
+The compose stack rebuilt from this branch on 2026-12-17 (the Mac, Docker Desktop, PostgreSQL 18 with its defaults). Its first run on the new dataset: **1,023,028 itineraries in 44.8 s** (`PUBLISHED`, generation 230), departures from 2026-12-17 to 2027-03-17 in UTC, **99 partitions** in the slot (98 day partitions and DEFAULT). Plan 5's runs took 34.9 to 41.6 s with twelve indexes on a host shared with another stack; this one shared the host with the reviewers' Gradle builds. Memory after the run (`docker stats`): app 487 MiB (heap `-Xmx512m`), PostgreSQL 428 MiB, mock-gds 247 MiB.
 
-All within the 2 s bound of a read; the route, the dashboard's usual search, takes a few milliseconds. The calendar without filters passes the "a few tens of milliseconds" given in Q6, so caching is put to the user (below) rather than built.
-- **Cache the calendar?** Measured above: 75–131 ms with no filter, 16–30 ms with an origin, 4–6 ms with a route. Q6 said to cache it through the search's mechanism if it took more than a few tens of milliseconds. The controller recommends not caching now (a new cache port and Valkey adapter with its failure handling, for a case the dashboard rarely shows: a date with no route) and measuring again in Task 5 on the 90-day inventory. Asked on 2026-12-17.
+`EXPLAIN (ANALYZE, BUFFERS)` of the statement `KeysetQuery` builds, read-only, on the active slot `itinerary_a`, for each sort order × filter, the first page and the fiftieth (seek at the 980th row of that order), in two passes (the first cold for its partitions). The date is 2027-01-31, 45 days ahead. Times in ms; "Seq scan" says whether any plan node was a sequential scan. Code review M3 of Task 2 and I2 of Task 1 asked for these.
+
+| Sort | Filter | Page | First pass | Second pass | Seq scan |
+|---|---|---|---|---|---|
+| price | none | 1 | 1.4 | 2.3 | no |
+| price | none | 50 | 2.0 | 1.4 | no |
+| price | origin MAD | 1 | 1.4 | 1.7 | no |
+| price | origin MAD | 50 | 1.7 | 1.3 | no |
+| price | route MAD-LHR | 1 | 18.5 | 1.1 | no |
+| price | route MAD-LHR | 50 | 1.7 | 1.4 | no |
+| price | carrier IB | 1 | 20.9 | 2.7 | no |
+| price | carrier IB | 50 | 10.5 | 3.8 | no |
+| price | destination JFK | 1 | 19.9 | 1.0 | no |
+| price | date | 1 | 15.9 | 5.6 | no |
+| price | date + origin MAD | 1 | 2.8 | 1.0 | no |
+| price | date + route MAD-LHR | 1 | 3.1 | 0.3 | no |
+| departure | none | 1 | 1.6 | 0.9 | no |
+| departure | none | 50 | 4.9 | 0.9 | no |
+| departure | origin MAD | 1 | 18.3 | 1.0 | no |
+| departure | origin MAD | 50 | 2.4 | 1.2 | no |
+| departure | route MAD-LHR | 1 | 16.7 | 1.3 | no |
+| departure | route MAD-LHR | 50 | 17.6 | 1.8 | no |
+| departure | carrier IB | 1 | 32.6 | 6.7 | no |
+| departure | carrier IB | 50 | 13.6 | 8.0 | no |
+| departure | destination JFK | 1 | 13.3 | 1.3 | no |
+| departure | date | 1 | 10.0 | 3.2 | no |
+| departure | date + origin MAD | 1 | 1.7 | 1.0 | no |
+| departure | date + route MAD-LHR | 1 | 0.4 | 0.3 | no |
+| duration | none | 1 | 2.4 | 0.8 | no |
+| duration | none | 50 | 1.2 | 0.8 | no |
+| duration | origin MAD | 1 | 12.4 | 0.9 | no |
+| duration | origin MAD | 50 | 1.9 | 1.2 | no |
+| duration | route MAD-LHR | 1 | 13.4 | 1.4 | no |
+| duration | route MAD-LHR | 50 | 1.3 | 1.2 | no |
+| duration | carrier IB | 1 | 10.3 | 3.8 | no |
+| duration | carrier IB | 50 | 5.6 | 2.7 | no |
+| duration | destination JFK | 1 | 12.4 | 0.9 | no |
+| duration | date | 1 | 11.8 | 6.3 | no |
+| duration | date + origin MAD | 1 | 1.2 | 1.0 | no |
+| duration | date + route MAD-LHR | 1 | 2.9 | 0.3 | no |
+
+The calendar's grouped read (seven days, 42 to 48 days ahead):
+
+| Filter | First pass | Second pass |
+|---|---|---|
+| none | 30.5 | 23.8 |
+| origin MAD | 10.8 | 4.1 |
+| route MAD-LHR | 1.1 | 1.6 |
+
+- **No regression from the larger number of partitions.** With about 98 day partitions instead of about 38, every search page stays between 0.3 and 33 ms cold and under 9 ms warm; no plan has a sequential scan. Plan 5 Task 13's slowest case, departure order with an origin and no destination (42 ms warm, 77 ms cold, before its origin index existed), now takes 1.0 to 18.3 ms. The fiftieth pages stay as fast as the first.
+- **The date filter reads only the partitions around the day:** a date alone 3 to 16 ms; with an origin or a route about 1 ms warm.
+- **The calendar** takes 24 to 31 ms with no filter, 4 to 11 ms with an origin, 1 to 2 ms with a route. On the 30-day data (Task 3) the unfiltered case took 75 to 131 ms: the same million itineraries now spread over three times as many days, so a week holds fewer rows. This is within "a few tens of milliseconds" (Q6's threshold), which supports the recommendation to leave the calendar uncached (pending with the user).
+
+## For the user to decide
+
+- **Should the re-price alternative stay on the chosen day?** `RepriceItineraryService` still offers the next cheapest confirmable itinerary of the route on any day, as before the date filter (the user manual shows an alternative leaving on another day). Now that the customer picks the day, the alternative could be limited to the chosen itinerary's local departure day. Raised by the functional reviewer of Task 2; nothing changes until the user decides.
+- **Re-review of fix round 1 (`edd60ff`): functional APPROVED** (code APPROVED on `22da6af`, production code unchanged since). Task 2 is done. Open for the end-of-plan review: code M3 (with Task 5's measurements). Pending for the user: the re-price alternative's day (asked on 2026-12-17).
+- **Cache the calendar?** Measured above: 75–131 ms with no filter, 16–30 ms with an origin, 4–6 ms with a route. Q6 said to cache it through the search's mechanism if it took more than a few tens of milliseconds. The controller recommends not caching now (a new cache port and Valkey adapter with its failure handling, for a case the dashboard rarely shows: a date with no route) and measuring again in Task 5 on the 90-day inventory; Task 5 measured 24 to 31 ms there. Asked on 2026-12-17.
