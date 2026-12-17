@@ -38,7 +38,7 @@ The screenshots in this manual come from a stack running `v1.1.0`. The flights, 
 
 The search page is public: anyone who opens `http://localhost:3000` can search, with no account.
 
-![The search page on arrival: four empty filters, the sort set to Price, and the cheapest flights listed](images/search-home.png)
+![The search page on arrival: five empty filters, the sort set to Price, and the cheapest flights listed](images/search-home.png)
 
 *The search page as it opens: with no filter, it lists the cheapest flights of the whole inventory.*
 
@@ -47,9 +47,10 @@ The search page is public: anyone who opens `http://localhost:3000` can search, 
 1. Type the departure airport in **From** and the arrival airport in **To**: the airport's three-letter code (`MAD`) or its city's full name (`Madrid`), in any case. As you type, the browser suggests the dataset's airports, each as "MAD — Madrid"; pick one or keep typing.
 2. Optionally, type an airline in **Airline**: its two-character code (`IB`) or its full name (`Iberia`), in any case. The browser suggests the dataset's airlines, each as "IB — Iberia". The search then keeps only the trips whose every leg that airline flies.
 3. Optionally, type the highest price you would pay in euros in **Max price** (`700`, `149.99` or `149,99`). Flights at exactly that price are included.
-4. Press **Search**.
+4. Optionally, choose the day you travel in **Date** ([Choose the day you travel](#choose-the-day-you-travel)).
+5. Press **Search**.
 
-Every filter is optional: leave one empty to search all its values. The search lists only flights that have not departed yet. There is no date filter and no filter by number of stops.
+Every filter is optional: leave one empty to search all its values. The search lists only flights that have not departed yet. There is no filter by number of stops.
 
 ![The filters filled in with MAD, JFK, IB and 700, and the first Iberia flights from Madrid to New York, cheapest first](images/search-filters.png)
 
@@ -58,6 +59,24 @@ Every filter is optional: leave one empty to search all its values. The search l
 The airports and airlines the dataset holds are listed in the README: [Airports in the dataset](../../README.md#airports-in-the-dataset) and [Airlines in the dataset](../../README.md#airlines-in-the-dataset). An airline code that no flight uses is not an error: it finds no flights.
 
 The address bar holds the search (for example `/?origin=MAD&destination=JFK&carrier=IB&maxPrice=700`). Copy it to share or bookmark the search, and use the browser's Back button to return to the previous one.
+
+### Choose the day you travel
+
+Pick the day in **Date** and press **Search**: the list keeps the flights that leave on that day, at the time of their departure airport (a flight that leaves New York at 23:30 on the 21st is a flight of the 21st). The calendar offers today and the next three months: the providers sell flights up to 89 days after today.
+
+Above the results, **Prices by day** shows the cheapest flight of each of seven days around the one you chose, with the same filters. The day you are searching is highlighted; "—" means no flight leaves that day. Press another day to search it instead. Near today, or near the last day on sale, the strip moves so that its seven days stay on sale, so the chosen day is not always in the middle.
+
+![A search from Madrid to New York on Thu 31 Dec: the Date field filled in, the strip "Prices by day" from Mon 28 Dec to Sun 3 Jan with each day's cheapest price and Thu 31 Dec highlighted, and the flights of that day](images/search-date.png)
+
+*A search for one day, with the cheapest price of the days around it.*
+
+A day before today, or more than three months ahead, is not searched: the field says why.
+
+![The Date field outlined in red, with the message "We can only show flights from today to 3 months ahead" under it](images/search-date-error.png)
+
+*A day past the last day on sale.*
+
+The address bar holds the day too (`&departureDate=2026-12-31`).
 
 ### Read a result card
 
@@ -111,7 +130,7 @@ Click a card to open it. The card then shows each leg, and asks the providers fo
 
 The example below is a trip from Edinburgh (EDI) to Bogota (BOG) with two stops. The summary names each stop and its layover: 9 hours 40 minutes in London (LHR) and 14 hours 15 minutes in Madrid (MAD). The trip lands the next day, local time, so the arrival shows "+1 day". The opened card lists the three legs, each with its flight, its airports and its local times; a leg that lands on a later day than it took off shows "+1 day" too.
 
-![An opened card from Edinburgh to Bogota: two stops in London and Madrid with their layovers, the three legs with their flights and local times, "+1 day" on the arrival, and the re-price's answer "Price changed: was €821.84, now €892.70" with a Select button](images/itinerary-with-stops.png)
+![An opened card from Edinburgh to Bogota: two stops in London and Madrid with their layovers, the three legs with their flights and local times, "+1 day" on the arrival, and the re-price's answer "Price changed: was €825.79, now €892.59" with a Select button](images/itinerary-with-stops.png)
 
 *An itinerary with two stops, opened: the summary gives the layovers, the list below gives each leg.*
 
@@ -120,16 +139,16 @@ While the price is checked, the card says "Checking the price…". Then it shows
 | The card says | What it means |
 |---|---|
 | "Price confirmed: €437.33" | The providers confirm the price the card showed. |
-| "Price changed: was €411.92, now €460.71" | The price has changed since the search. The card's price on the right shows the new one. |
+| "Price changed: was €368.59, now €396.93" | The price has changed since the search. The card's price on the right shows the new one. |
 | "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight. |
 | "We can't confirm the price right now. Please try again in a few minutes." | No provider could confirm this flight or an alternative. |
 | "This flight is no longer available. Search again for current flights." | The flight is no longer on sale. |
 
-![An opened card with "Price confirmed: €437.33" and a Select button](images/reprice-confirmed.png)
+![An opened card with "Price confirmed: €403.60" and a Select button](images/reprice-confirmed.png)
 
 *A confirmed price.*
 
-![An opened card with "Price changed: was €411.92, now €460.71"; the price on the right shows €460.71](images/reprice-price-changed.png)
+![An opened card with "Price changed: was €368.59, now €396.93"; the price on the right shows €396.93](images/reprice-price-changed.png)
 
 *A changed price: the card's price shows the new amount.*
 
@@ -163,22 +182,22 @@ The flights already on the page stay as they were. Press **Reload** to read the 
 
 The page works on a phone's width: the filters stack one above the other, and each card puts its price under the flight.
 
-![The search on a phone: the four filters stacked, the Search button full width, and the first card](images/search-phone.png)
+![The search on a phone: the five filters stacked, the Search button full width, and the first card](images/search-phone.png)
 
 *The search at 390 pixels wide.*
 
-![An opened card on a phone: the Edinburgh to Bogota trip with two stops, the price under the flights, the three legs and "Price confirmed: €886.87" with a Select button](images/itinerary-phone.png)
+![An opened card on a phone: the Edinburgh to Bogota trip with two stops, the price under the flights, the three legs and "Price confirmed: €762.79" with a Select button](images/itinerary-phone.png)
 
 *An opened card on a phone.*
 
 ### How many searches you can make
 
-Each client address, in practice your connection, may make 60 searches and 10 price checks a minute. Past that, the page tells you how long to wait:
+Each client address, in practice your connection, may make 60 searches and 10 price checks a minute. The prices by day have a count of their own, also 60 a minute: past it, the strip simply does not show, and the search still works. Past the search's limit, the page tells you how long to wait:
 
 - "Too many searches from your connection. Try again in N seconds."
 - "Too many price checks from your connection. Try again in N seconds."
 
-![The message "Too many searches from your connection. Try again in 56 seconds." under the filters](images/search-rate-limit.png)
+![The message "Too many searches from your connection. Try again in 59 seconds." under the filters](images/search-rate-limit.png)
 
 *The search's limit: wait the seconds it gives, then press Search again.*
 
@@ -202,7 +221,7 @@ While your Keycloak session lasts, reloading the page or opening it again does n
 
 ### Read the provider status
 
-![The Provider status screen: "Run ingestion now", Generation 29, Published 4 min ago, Next ingestion in 26 min, and a table of the three providers, all Up with their circuit breakers Closed](images/admin-provider-status.png)
+![The Provider status screen: "Run ingestion now", Generation 232, Published 18 min ago, Next ingestion in 13 min, and a table of the three providers, all Up with their circuit breakers Closed](images/admin-provider-status.png)
 
 *Every provider healthy after the last run.*
 
@@ -325,9 +344,9 @@ More LogQL examples are in [Observability, logs](../architecture/observability.m
 
 Swagger UI lists every endpoint of the API and lets you call them from the browser. Open `http://localhost:8080/swagger-ui.html`. The contract it reads is committed as [`openapi.json`](../architecture/openapi.json), and [Search API](../architecture/search-api.md) explains each endpoint.
 
-![Swagger UI: Flight aggregator API 1.0.0, the Authorize button, and the endpoints grouped under admin-controller, search-controller and reprice-controller](images/swagger-overview.png)
+![Swagger UI: Flight aggregator API 1.0.0, the Authorize button, and the endpoints grouped under admin-controller, search-controller, price-calendar-controller and reprice-controller](images/swagger-overview.png)
 
-*The four endpoints: two public (search and re-price) and two for admins, marked with a lock.*
+*The five endpoints: three public (search, the price calendar and re-price) and two for admins, marked with a lock.*
 
 ### Try a search
 
