@@ -14,3 +14,4 @@ The sessions were held in Spanish. Every prompt quoted here has been translated 
 8. [The domain plan, its review and its run](08-domain-plan-and-run.md)
 9. [Lost sessions, recovery, and the plans to the delivery](09-lost-sessions-and-recovery.md)
 10. [An assumption recorded but never verified: no date filter](10-unverified-date-filter-assumption.md)
+11. [A departure date filter and a 3-month horizon](11-date-filter.md)
