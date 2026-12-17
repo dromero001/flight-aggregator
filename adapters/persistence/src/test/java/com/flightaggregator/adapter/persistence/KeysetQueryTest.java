@@ -13,6 +13,7 @@ import com.flightaggregator.domain.Money;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,6 +49,7 @@ class KeysetQueryTest {
             Optional.of(new Airport("LHR")),
             Optional.of(Money.euros("250.00")),
             Optional.of(new Carrier("IB")),
+            Optional.of(LocalDate.of(2026, 11, 25)),
             sort);
 
     KeysetQuery query =
@@ -57,7 +59,9 @@ class KeysetQueryTest {
     assertThat(query.sql())
         .isEqualTo(
             "SELECT legs FROM itinerary_b WHERE departure > ? AND origin = ? AND destination = ?"
-                + " AND price <= ? AND single_carrier = ? AND ("
+                + " AND price <= ? AND single_carrier = ?"
+                + " AND departure >= ? AND departure < ? AND CAST(departure AT TIME ZONE 'UTC'"
+                + " + departure_offset * INTERVAL '1 second' AS date) = ? AND ("
                 + key
                 + ", id) > (?, ?) ORDER BY "
                 + key
@@ -69,6 +73,9 @@ class KeysetQueryTest {
             "LHR",
             new BigDecimal("250.00"),
             "IB",
+            OffsetDateTime.parse("2026-11-24T06:00:00Z"),
+            OffsetDateTime.parse("2026-11-26T18:00:00Z"),
+            LocalDate.of(2026, 11, 25),
             seekValue,
             ID,
             21);

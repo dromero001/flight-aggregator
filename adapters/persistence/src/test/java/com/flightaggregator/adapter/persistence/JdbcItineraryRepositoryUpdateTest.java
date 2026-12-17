@@ -168,7 +168,12 @@ class JdbcItineraryRepositoryUpdateTest {
   private List<UUID> idsByDurationOnePerPage() {
     SearchCriteria everything =
         new SearchCriteria(
-            Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), DURATION);
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            DURATION);
     List<UUID> ids = new ArrayList<>();
     Optional<SeekPosition> after = Optional.empty();
     for (int pages = 0; pages < 10; pages++) {

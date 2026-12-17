@@ -19,6 +19,7 @@ import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Itinerary;
 import com.flightaggregator.domain.Provider;
 import com.jayway.jsonpath.JsonPath;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -78,9 +79,21 @@ class SearchControllerTest {
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
+                    Optional.empty(),
                     SortOrder.PRICE),
                 20,
                 Optional.empty()));
+  }
+
+  /** Session 11, Q1: the departure day is passed on as a date. */
+  @Test
+  void searchesByDepartureDate() throws Exception {
+    mvc.perform(get("/api/itineraries?departureDate=2027-02-14")).andExpect(status().isOk());
+
+    assertThat(search.queries())
+        .singleElement()
+        .extracting(query -> query.criteria().departureDate())
+        .isEqualTo(Optional.of(LocalDate.of(2027, 2, 14)));
   }
 
   /**
@@ -236,7 +249,7 @@ class SearchControllerTest {
             jsonPath("$.detail")
                 .value(
                     "Unknown parameters: orign, page. The search takes origin, destination,"
-                        + " carrier, maxPrice, sort, limit and cursor."));
+                        + " carrier, maxPrice, departureDate, sort, limit and cursor."));
 
     assertThat(search.queries()).isEmpty();
   }
@@ -250,7 +263,7 @@ class SearchControllerTest {
             jsonPath("$.detail")
                 .value(
                     "Unknown parameter: orign. The search takes origin, destination, carrier,"
-                        + " maxPrice, sort, limit and cursor."));
+                        + " maxPrice, departureDate, sort, limit and cursor."));
   }
 
   /** The global constraints: each bad value is a 400 whose detail names its parameter. */
@@ -260,6 +273,7 @@ class SearchControllerTest {
     "destination, MADR",
     "maxPrice, 0",
     "carrier, IBX",
+    "departureDate, 2027-02-30",
     "sort, best",
     "limit, 101"
   })

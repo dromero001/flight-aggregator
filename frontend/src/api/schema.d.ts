@@ -269,6 +269,8 @@ export interface operations {
                 maxPrice?: string;
                 /** @description The airline that operates every leg: a two-character code, in any case */
                 carrier?: string;
+                /** @description The day the trip departs, in its origin airport's local time: an ISO date */
+                departureDate?: string;
                 /** @description The order of the results */
                 sort?: "price" | "departure" | "duration";
                 /** @description How many itineraries the page holds at most */

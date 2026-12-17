@@ -49,6 +49,7 @@ class ValkeySearchCacheTest {
           Optional.empty(),
           Optional.empty(),
           Optional.empty(),
+          Optional.empty(),
           SortOrder.PRICE);
 
   private static final Itinerary MADRID_NEW_YORK =

@@ -7,6 +7,8 @@ import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
 import com.flightaggregator.domain.Money;
 import java.lang.reflect.RecordComponent;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -28,6 +30,7 @@ record SearchParameters(
     String destination,
     String carrier,
     String maxPrice,
+    String departureDate,
     String sort,
     String limit,
     String cursor) {
@@ -45,6 +48,7 @@ record SearchParameters(
   static final String AIRPORT = "^[A-Za-z]{3}$";
   static final String CARRIER = "^[A-Za-z0-9]{2}$";
   static final String AMOUNT = "^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$";
+  static final String DATE = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
   static final String PRICE = "price";
   static final String DEPARTURE = "departure";
   static final String DURATION = "duration";
@@ -55,6 +59,7 @@ record SearchParameters(
   private static final String LIMIT = "^[0-9]{1,3}$";
   private static final String MAX_PRICE_RULE =
       "maxPrice must be an amount in euros above 0, with at most two decimals, like 150 or 149.99";
+  private static final String DEPARTURE_DATE_RULE = "departureDate must be a date like 2027-02-14";
   private static final String LIMIT_RULE =
       "limit must be a whole number from 1 to " + MAXIMUM_LIMIT;
 
@@ -83,6 +88,7 @@ record SearchParameters(
             airport("destination", destination),
             maxPrice(maxPrice),
             carrier(carrier),
+            departureDate(departureDate),
             sortOrder(sort)),
         limit(limit),
         Optional.ofNullable(cursor).map(CursorCodec::decode));
@@ -100,6 +106,19 @@ record SearchParameters(
   private static Optional<Carrier> carrier(String code) {
     return matching(code, CARRIER, "carrier must be a two-character airline code, like IB")
         .map(value -> new Carrier(value.toUpperCase(Locale.ROOT)));
+  }
+
+  /** A well-formed day that is not in the calendar, such as 2027-02-30, is refused too. */
+  private static Optional<LocalDate> departureDate(String date) {
+    return matching(date, DATE, DEPARTURE_DATE_RULE)
+        .map(
+            value -> {
+              try {
+                return LocalDate.parse(value);
+              } catch (DateTimeParseException notInTheCalendar) {
+                throw new InvalidParameterException(DEPARTURE_DATE_RULE);
+              }
+            });
   }
 
   private static SortOrder sortOrder(String sort) {

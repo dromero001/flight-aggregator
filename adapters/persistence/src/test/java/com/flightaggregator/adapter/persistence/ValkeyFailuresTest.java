@@ -49,6 +49,7 @@ class ValkeyFailuresTest {
               Optional.empty(),
               Optional.empty(),
               Optional.empty(),
+              Optional.empty(),
               SortOrder.PRICE),
           20);
 

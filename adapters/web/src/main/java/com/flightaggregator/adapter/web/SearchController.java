@@ -77,6 +77,12 @@ public final class SearchController {
           @RequestParam(name = "carrier", required = false)
           String carrier,
       @Parameter(
+              description =
+                  "The day the trip departs, in its origin airport's local time: an ISO date",
+              schema = @Schema(type = "string", format = "date", pattern = SearchParameters.DATE))
+          @RequestParam(name = "departureDate", required = false)
+          String departureDate,
+      @Parameter(
               description = "The order of the results",
               schema =
                   @Schema(
@@ -107,7 +113,8 @@ public final class SearchController {
       HttpServletRequest request) {
     SearchParameters.refuseUnknown(request.getParameterMap().keySet());
     SearchParameters parameters =
-        new SearchParameters(origin, destination, carrier, maxPrice, sort, limit, cursor);
+        new SearchParameters(
+            origin, destination, carrier, maxPrice, departureDate, sort, limit, cursor);
     return SearchResponse.of(search.search(parameters.toQuery()));
   }
 }

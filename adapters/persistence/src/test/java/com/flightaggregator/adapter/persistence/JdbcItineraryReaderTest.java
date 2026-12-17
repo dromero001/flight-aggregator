@@ -28,6 +28,7 @@ import java.sql.SQLTransientConnectionException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
@@ -169,7 +171,12 @@ class JdbcItineraryReaderTest {
 
   private static SearchCriteria everything(SortOrder sort) {
     return new SearchCriteria(
-        Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), sort);
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        sort);
   }
 
   private static List<UUID> ids(Itinerary... itineraries) {
@@ -198,6 +205,7 @@ class JdbcItineraryReaderTest {
         Optional.ofNullable(destination).map(Airport::new),
         Optional.ofNullable(maxPrice).map(Money::euros),
         Optional.ofNullable(carrier).map(Carrier::new),
+        Optional.empty(),
         SortOrder.PRICE);
   }
 
@@ -235,6 +243,54 @@ class JdbcItineraryReaderTest {
         .containsExactlyInAnyOrderElementsOf(ids(matchesAll, tooDear, fromBarcelona, toParis));
     assertThat(idsMatching(filters("MAD", "LHR", "105.00", "IB")))
         .containsExactlyElementsOf(ids(matchesAll));
+  }
+
+  /**
+   * Session 11, Q1: the departure day is the origin airport's local day, read from the offset
+   * stored beside each departure, not the day in UTC.
+   */
+  @Test
+  void filtersByTheDepartureDayInTheOriginsLocalTime() {
+    // 04:30 on the 22nd in UTC, still the 21st in New York.
+    Itinerary lateFromNewYork =
+        trip(leg("AA", 1, "JFK", "MAD", "2026-11-21T23:30:00-05:00", 420, "300"));
+    Itinerary morningFromMadrid =
+        trip(leg("IB", 2, "MAD", "LHR", "2026-11-21T07:00:00+01:00", 120, "100"));
+    // 23:30 on the 21st in UTC, already the 22nd in Madrid.
+    Itinerary afterMidnightFromMadrid =
+        trip(leg("IB", 3, "MAD", "LHR", "2026-11-22T00:30:00+01:00", 120, "100"));
+    Itinerary theDayBefore =
+        trip(leg("IB", 4, "MAD", "LHR", "2026-11-20T23:00:00+01:00", 120, "100"));
+    publish(lateFromNewYork, morningFromMadrid, afterMidnightFromMadrid, theDayBefore);
+
+    assertThat(idsMatching(onDay(LocalDate.of(2026, 11, 21))))
+        .containsExactlyInAnyOrderElementsOf(ids(lateFromNewYork, morningFromMadrid));
+  }
+
+  /**
+   * A day's search reads only the day partitions that can hold it: the UTC days its local day spans
+   * at offsets from -12 to +14 hours, not the whole horizon (§4.3).
+   */
+  @Test
+  void readsADaysSearchFromTheDayPartitionsAroundIt() throws SQLException {
+    publish(trip(leg("IB", 1, "MAD", "LHR", "2026-11-25T07:00:00+01:00", 120, "100")));
+    KeysetQuery query =
+        KeysetQuery.of(Slot.B, onDay(LocalDate.of(2026, 11, 25)), Optional.empty(), 21, NOW);
+
+    assertThat(partitionsScannedBy(query))
+        .containsExactlyInAnyOrder(
+            "itinerary_b_20261124", "itinerary_b_20261125", "itinerary_b_20261126");
+  }
+
+  /** By price, departing on {@code day} with no other filter. */
+  private static SearchCriteria onDay(LocalDate day) {
+    return new SearchCriteria(
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.of(day),
+        SortOrder.PRICE);
   }
 
   /**
@@ -284,10 +340,40 @@ class JdbcItineraryReaderTest {
   }
 
   /**
+   * The day partitions the planner reads for a query, by name, e.g. {@code itinerary_b_20261125}.
+   */
+  private List<String> partitionsScannedBy(KeysetQuery query) throws SQLException {
+    return plan(query).stream()
+        .flatMap(line -> Pattern.compile(" on (itinerary_[ab]_\\d{8})").matcher(line).results())
+        .map(match -> match.group(1))
+        .distinct()
+        .toList();
+  }
+
+  /**
    * The key columns of the indexes the planner scans for a query, e.g. {@code price, id}, with
    * sequential scans turned off in its session.
    */
   private List<String> indexKeysScannedBy(KeysetQuery query) throws SQLException {
+    return plan(query).stream()
+        .flatMap(line -> Stream.of(line.split("Index Scan using ")).skip(1))
+        .map(scan -> scan.substring(0, scan.indexOf(' ')))
+        .map(
+            index ->
+                jdbc.sql(
+                        "SELECT substring(indexdef FROM 'USING btree \\((.*)\\)')"
+                            + " FROM pg_indexes WHERE indexname = ?")
+                    .param(index)
+                    .query(String.class)
+                    .single())
+        .distinct()
+        .toList();
+  }
+
+  /**
+   * The lines of the planner's plan for a query, with sequential scans turned off in its session.
+   */
+  private List<String> plan(KeysetQuery query) throws SQLException {
     List<String> plan = new ArrayList<>();
     try (Connection session = dataSource.getConnection();
         Statement settings = session.createStatement()) {
@@ -303,19 +389,7 @@ class JdbcItineraryReaderTest {
         }
       }
     }
-    return plan.stream()
-        .flatMap(line -> Stream.of(line.split("Index Scan using ")).skip(1))
-        .map(scan -> scan.substring(0, scan.indexOf(' ')))
-        .map(
-            index ->
-                jdbc.sql(
-                        "SELECT substring(indexdef FROM 'USING btree \\((.*)\\)')"
-                            + " FROM pg_indexes WHERE indexname = ?")
-                    .param(index)
-                    .query(String.class)
-                    .single())
-        .distinct()
-        .toList();
+    return plan;
   }
 
   /** Search shows only departures after now (§4.1); at +01:00, NOW is 11:00 local. */

@@ -50,12 +50,18 @@ class SearchItinerariesServiceTest {
   /** Every search, no filter, by price. */
   private static final SearchCriteria ANYWHERE =
       new SearchCriteria(
-          Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), SortOrder.PRICE);
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          Optional.empty(),
+          SortOrder.PRICE);
 
   /** Every search from Madrid, by price. */
   private static final SearchCriteria FROM_MADRID =
       new SearchCriteria(
           Optional.of(MADRID),
+          Optional.empty(),
           Optional.empty(),
           Optional.empty(),
           Optional.empty(),
@@ -68,6 +74,7 @@ class SearchItinerariesServiceTest {
           Optional.of(MADRID),
           Optional.empty(),
           Optional.empty(),
+          Optional.empty(),
           SortOrder.PRICE);
 
   /** Every search from Madrid up to 200 euros, by price: never cached (Q3). */
@@ -76,6 +83,7 @@ class SearchItinerariesServiceTest {
           Optional.of(MADRID),
           Optional.empty(),
           Optional.of(Money.euros("200.00")),
+          Optional.empty(),
           Optional.empty(),
           SortOrder.PRICE);
 
@@ -150,6 +158,7 @@ class SearchItinerariesServiceTest {
             Optional.of(new Airport("LHR")),
             Optional.of(Money.euros("200.00")),
             Optional.of(new Carrier("IB")),
+            Optional.empty(),
             SortOrder.DURATION);
 
     service().search(firstPage(everyFilter, 2));
@@ -212,6 +221,7 @@ class SearchItinerariesServiceTest {
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
+            Optional.empty(),
             SortOrder.DEPARTURE);
 
     assertThatThrownBy(
@@ -259,6 +269,7 @@ class SearchItinerariesServiceTest {
     SearchCriteria byDeparture =
         new SearchCriteria(
             Optional.of(MADRID),
+            Optional.empty(),
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
@@ -402,6 +413,7 @@ class SearchItinerariesServiceTest {
     SearchCriteria fromUnknown =
         new SearchCriteria(
             Optional.of(unknown),
+            Optional.empty(),
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),

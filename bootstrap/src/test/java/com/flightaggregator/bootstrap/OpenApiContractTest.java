@@ -380,7 +380,14 @@ class OpenApiContractTest {
 
     assertThat(parameters)
         .containsOnlyKeys(
-            "origin", "destination", "maxPrice", "carrier", "sort", "limit", "cursor");
+            "origin",
+            "destination",
+            "maxPrice",
+            "carrier",
+            "departureDate",
+            "sort",
+            "limit",
+            "cursor");
     assertThat(parameters.values())
         .allSatisfy(parameter -> assertThat(parameter.path("required").asBoolean()).isFalse());
     assertThat(schema(parameters, "origin", "pattern")).isEqualTo("^[A-Za-z]{3}$");
@@ -388,6 +395,9 @@ class OpenApiContractTest {
     assertThat(schema(parameters, "carrier", "pattern")).isEqualTo("^[A-Za-z0-9]{2}$");
     assertThat(schema(parameters, "maxPrice", "pattern"))
         .isEqualTo("^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$");
+    assertThat(schema(parameters, "departureDate", "format")).isEqualTo("date");
+    assertThat(schema(parameters, "departureDate", "pattern"))
+        .isEqualTo("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
     assertThat(parameters.get("sort").at("/schema/enum").valueStream().map(JsonNode::asString))
         .containsExactly("price", "departure", "duration");
     assertThat(schema(parameters, "sort", "default")).isEqualTo("price");

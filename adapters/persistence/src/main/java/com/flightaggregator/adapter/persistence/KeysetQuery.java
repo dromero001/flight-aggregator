@@ -6,6 +6,8 @@ import com.flightaggregator.application.port.in.SearchCriteria;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -35,6 +37,7 @@ record KeysetQuery(String sql, List<Object> parameters) {
                 criteria
                     .carrier()
                     .map(carrier -> new Condition("single_carrier = ?", carrier.code())),
+                criteria.departureDate().map(KeysetQuery::departingOn),
                 after.map(
                     position ->
                         new Condition(
@@ -55,6 +58,22 @@ record KeysetQuery(String sql, List<Object> parameters) {
                 conditions.stream().flatMap(condition -> condition.values().stream()),
                 Stream.of(limit))
             .toList());
+  }
+
+  /**
+   * The trips leaving on a day in their origin's local time: the departure's instant plus its
+   * stored offset falls on that day (session 11, Q1). The instant is first bounded to the day at
+   * the widest offsets there are, so PostgreSQL reads only the three day partitions around it
+   * (§4.3), not the whole horizon.
+   */
+  private static Condition departingOn(LocalDate day) {
+    return new Condition(
+        "departure >= ? AND departure < ?"
+            + " AND CAST(departure AT TIME ZONE 'UTC' + departure_offset * INTERVAL '1 second'"
+            + " AS date) = ?",
+        ProviderTime.instantParameter(day.atStartOfDay().toInstant(ZoneOffset.MAX)),
+        ProviderTime.instantParameter(day.plusDays(1).atStartOfDay().toInstant(ZoneOffset.MIN)),
+        day);
   }
 
   /** One fixed fragment of the {@code WHERE} clause, and the values of its parameters. */
