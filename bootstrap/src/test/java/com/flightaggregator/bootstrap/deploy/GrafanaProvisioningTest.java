@@ -299,20 +299,27 @@ class GrafanaProvisioningTest {
         .isNotEmpty()
         .allSatisfy(
             expression -> {
-              Matcher uris = Pattern.compile("uri=~\"([^\"]+)\"").matcher(expression);
-              assertThat(uris.find()).as(expression).isTrue();
-              assertThat(
-                      Stream.of(
-                          "/api/itineraries",
-                          "/api/itineraries/calendar",
-                          "/api/itineraries/{id}/reprice",
-                          "/api/admin/status",
-                          "/health"))
-                  .filteredOn(uri -> uri.matches(uris.group(1)))
-                  .containsExactly(
-                      "/api/itineraries",
-                      "/api/itineraries/calendar",
-                      "/api/itineraries/{id}/reprice");
+              List<String> patterns =
+                  Pattern.compile("uri=~\"([^\"]+)\"")
+                      .matcher(expression)
+                      .results()
+                      .map(match -> match.group(1))
+                      .toList();
+              assertThat(patterns).as(expression).isNotEmpty();
+              patterns.forEach(
+                  pattern ->
+                      assertThat(
+                              Stream.of(
+                                  "/api/itineraries",
+                                  "/api/itineraries/calendar",
+                                  "/api/itineraries/{id}/reprice",
+                                  "/api/admin/status",
+                                  "/health"))
+                          .filteredOn(uri -> uri.matches(pattern))
+                          .containsExactly(
+                              "/api/itineraries",
+                              "/api/itineraries/calendar",
+                              "/api/itineraries/{id}/reprice"));
             });
     assertThat(expressions).anySatisfy(expression -> assertThat(expression).contains("outcome"));
     assertThat(

@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api, bodyOf } from '../api/client';
 import type { DayPrice } from '../api/types';
 import type { DayFreeFilters } from './searchParams';
@@ -16,7 +16,7 @@ export function usePriceCalendar(filters: DayFreeFilters, firstDate: string) {
         }),
       ),
     placeholderData: (previous, previousQuery) =>
-      sameFilters(previousQuery?.queryKey[1], filters) ? keepPreviousData(previous) : undefined,
+      sameFilters(previousQuery?.queryKey[1], filters) ? previous : undefined,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
