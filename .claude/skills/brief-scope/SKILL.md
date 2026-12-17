@@ -45,6 +45,7 @@ The default for every extra is **out**. Do not build it, describe it as decided,
 | Sort by price, departure or duration | AGREED (§5.4) |
 | `cursor` and page size parameters | IMPLIED by keyset pagination |
 | Departure date filter (one day, the origin's local time) | AGREED (session 11, Q1) |
+| Something the brief does not name that any user of the domain expects (as the travel date was for a flight search before session 11) | DOMAIN-EXPECTED: ask, or state it in `SOLUTION.md`'s assumptions |
 | Price calendar: seven days around a dated search | AGREED (session 11, Q2, Q6) |
 | Stops filter, "Cheapest" badge, popular-route chips, airline logos, SLO burn-rate alerts | EXTRA |
 

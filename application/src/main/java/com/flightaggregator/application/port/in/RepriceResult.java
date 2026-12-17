@@ -12,7 +12,10 @@ public sealed interface RepriceResult {
   /** The choice, re-quoted live at another price than the one it was shown at. */
   record PriceChanged(Itinerary itinerary, Money previousPrice) implements RepriceResult {}
 
-  /** The choice could not be confirmed; this itinerary of the same route was, live (§6.5). */
+  /**
+   * The choice could not be confirmed; this itinerary of the same route and local day was, live
+   * (§6.5).
+   */
   record Alternative(Itinerary itinerary) implements RepriceResult {}
 
   /** Neither the choice nor any alternative could be confirmed (§6.5). */

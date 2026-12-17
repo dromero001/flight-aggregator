@@ -106,8 +106,8 @@ public final class RepriceItineraryService implements RepriceItinerary {
   }
 
   /**
-   * Up to {@code maxAlternatives} itineraries of the choice's origin and destination, the cheapest
-   * first, the choice left out.
+   * Up to {@code maxAlternatives} itineraries of the choice's origin, destination and local
+   * departure day, the cheapest first, the choice left out.
    */
   private List<Itinerary> alternativesTo(Itinerary choice, Instant startedAt) {
     SearchCriteria sameRouteAndDay =
