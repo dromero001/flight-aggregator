@@ -111,6 +111,7 @@ Vitest, one test at a time; a test that passed at once was checked by mutation a
   - Functional M3: the plan's Q6 and Task 4 lines say today + 89 and why.
   - `npm run verify`: 202 tests green. The compose stack's frontend rebuilt; e2e search and accessibility in Chromium: 8 passed. One run in between failed the keyboard test from the real rate limit, after several runs within a minute; it passed alone and on the next run a minute later.
 - **Recorded for the end-of-plan review:** code M2, M3, M7, M8 and the explicit `min`/`max` instead of the spread (M1's second half). **Functional M2, the highlighted day, is put to the user** below.
+- **Re-review of fix round 1 (`f4fcb0e`): functional APPROVED, code APPROVED.** Both re-checked on the stack: impossible days leave the page up with the field's message; a keyboard pick keeps the focus; typed days out of range get the agreed messages and no API call. New Minors for the end-of-plan review: both reviewers, `keepPreviousData` also keeps the previous filters' week on screen for a moment after the filters change (keep it only when just `firstDate` changes); code N2, the search hook imports the calendar's key; code N3, the failure test reads TanStack's cache. Task 4 is done.
 
 ## Task 5 — documentation, measurements and the user manual
 
