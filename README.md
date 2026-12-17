@@ -248,7 +248,7 @@ The way back works too: **Related logs** on a trace, or on any of its spans, ope
 
 The token for the admin call is in [Admin access](#admin-access). On CI, the startup run took 86 s and a manual one 78 s ([progress](docs/planning/progress/2026-11-15-observability-and-delivery.md#final-review--fix-round-frontend-and-docs)).
 
-**The "Flight aggregator" dashboard** has ten panels. Seven show the metrics the spec promises: provider calls, circuit breakers, data freshness, ingestion, cache hit ratio, discarded records and partitions. Three more show the search's, the price calendar's and re-price's HTTP requests, the alert rules in every state, and the application's log lines, where a line's details hold **View trace**. What each panel shows: [Observability, the dashboard](docs/architecture/observability.md#the-dashboard).
+**The "Flight aggregator" dashboard** has eleven panels. Seven show the metrics the spec promises: provider calls, circuit breakers, data freshness, ingestion, cache hit ratio, discarded records and partitions. Four more show the search's, the price calendar's and re-price's HTTP requests, the re-prices' results (a thin route's unconfirmable answers apart from a provider outage's), the alert rules in every state, and the application's log lines, where a line's details hold **View trace**. What each panel shows: [Observability, the dashboard](docs/architecture/observability.md#the-dashboard).
 
 The pipeline, the alert rules, the dashboard's panels, what is not collected and how each part is tested: [Observability](docs/architecture/observability.md).
 

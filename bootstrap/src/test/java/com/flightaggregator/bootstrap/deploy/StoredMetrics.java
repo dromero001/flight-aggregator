@@ -28,7 +28,7 @@ final class StoredMetrics {
           ingestion_duration_seconds_max ingestion_provider_downloads_total
           ingestion_provider_retries_total ingestion_records_discarded_total provider_calls_total
 
-          search_cache_total
+          search_cache_total reprice_result_total
 
           resilience4j_circuitbreaker_state resilience4j_circuitbreaker_buffered_calls
           resilience4j_circuitbreaker_calls_seconds_count resilience4j_circuitbreaker_calls_seconds_sum

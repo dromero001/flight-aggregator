@@ -333,11 +333,44 @@
       ]
     },
     {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Re-price results",
+      "description": "Re-prices answered per second, stacked by result: CONFIRMED, PRICE_CHANGED, ALTERNATIVE and NOT_FOUND, and the two answers that end in a 503 apart by their reason. NO_TRIP_THAT_DAY, in orange: the chosen trip could not be confirmed and its route has no other trip that day to offer, as on a thin route (a lone trip that day failed by an outage counts here too). NONE_CONFIRMED, in red: other trips that day were tried and none could be confirmed, as in a provider outage. The two add up to the re-price's unconfirmable 503s; a re-price that throws (an inventory read cut) is counted only on the HTTP requests panel, under its exception. Every series starts at zero when the application starts.",
+      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 10 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": { "stacking": { "mode": "normal" }, "fillOpacity": 30 }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "NO_TRIP_THAT_DAY" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "NONE_CONFIRMED" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (result) (rate(reprice_result_total[$__rate_interval]))",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
       "id": 9,
       "type": "alertlist",
       "title": "Alerts",
       "description": "Prometheus's alert rules and their state: Normal, Pending or Firing (deploy/prometheus/rules). Each alert has two rules of the same name: one on its value, and one, labelled gauge: unknown, that fires when the gauge has read NaN or been missing on every instance for 15 minutes. No notification is sent.",
-      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 10 },
+      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 8 },
       "options": {
         "viewMode": "list",
         "groupMode": "default",
@@ -361,7 +394,7 @@
       "type": "logs",
       "title": "Logs",
       "description": "The application's log lines from Loki, newest first. Click a line for its details: its level, its key-value pairs, and View trace, which opens the line's trace in Tempo.",
-      "gridPos": { "x": 0, "y": 34, "w": 24, "h": 10 },
+      "gridPos": { "x": 0, "y": 42, "w": 24, "h": 10 },
       "datasource": { "type": "loki", "uid": "loki" },
       "options": {
         "showTime": true,

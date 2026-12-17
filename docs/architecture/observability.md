@@ -74,7 +74,7 @@ What the rules mean when an instance is restarted, down, or one of several (the 
 
 ## The dashboard
 
-One dashboard, "Flight aggregator" (uid `flight-aggregator`), provisioned from `deploy/grafana/dashboards/flight-aggregator.json` by a read-only file provider. Its first seven panels are the metrics the spec promises (plan 7 Task 6); the last three are approved extras (E4, E5). The metric panels read Prometheus and combine instances as the rules do; the alert list reads Prometheus's rules, and the logs panel reads Loki:
+One dashboard, "Flight aggregator" (uid `flight-aggregator`), provisioned from `deploy/grafana/dashboards/flight-aggregator.json` by a read-only file provider. Its first seven panels are the metrics the spec promises (plan 7 Task 6); the others are approved extras (E4, E5, and "Re-price results", the user's decision after `v1.3.0`). The metric panels read Prometheus and combine instances as the rules do; the alert list reads Prometheus's rules, and the logs panel reads Loki:
 
 | Panel | Shows |
 |---|---|
@@ -86,6 +86,7 @@ One dashboard, "Flight aggregator" (uid `flight-aggregator`), provisioned from `
 | Discarded records | records discarded in the last hour, by provider and reason |
 | Partitions | days ahead, red below 94; rows in `DEFAULT`, red from 1 |
 | HTTP requests | the search's, the price calendar's and the re-price's requests per second by outcome, client errors orange and server errors red; their mean and maximum latency, dashed, on the right axis (Spring's `http.server.requests`; admin calls and health checks left out) |
+| Re-price results | re-prices answered per second, stacked by result (`reprice.result{result}`): `CONFIRMED`, `PRICE_CHANGED`, `ALTERNATIVE`, `NOT_FOUND`, and the two answers that end in a 503 apart by their reason: `NO_TRIP_THAT_DAY` (orange: no other trip of the route that day to offer, as on a thin route; a lone trip that day failed by an outage counts here too) and `NONE_CONFIRMED` (red: other trips that day were tried, none confirmed, as in a provider outage). The two add up to the re-price's unconfirmable 503s; a re-price that throws (an inventory read cut) shows only on the HTTP requests panel, under its `exception` tag. Every series is registered at zero at startup, so `rate` draws the first answer after a restart |
 | Alerts | Prometheus's rules and their state, healthy ones as Normal: each alert's rule on its value and its `gauge: unknown` rule, as on Prometheus's alerts page |
 | Logs | the application's lines from Loki, newest first; a line's details hold **View trace** |
 

@@ -25,3 +25,12 @@ Plan: [re-price result metric](../plans/2026-12-17-reprice-result-metric.md). De
 1. **Every result counted from zero.** `CountedRepriceItineraryTest.countsEveryResultFromZeroBeforeAnyReprice`. Red: `MeterNotFoundException` (no series before its first answer). Green: the decorator registers the six series at construction, from the four answer names and `Reason.values()`, the constants the `switch` uses; so a `rate` panel draws the first `NO_TRIP_THAT_DAY` after a restart.
 - The two decorator tests became one, `passesEachAnswerOnAndCountsItUnderItsResult`, over the six answers, checking the pass-through and the count; meter assertions read with `get(…).tag(…).counter()`, which fails on a missing meter instead of creating it. `RepriceConfigTest`: `countsTheWiredUseCasesAnswers`, `triesTheChoiceAndThreeAlternatives` back to an exact `Unconfirmable(NONE_CONFIRMED)`, `declaresTheRepriceUseCase` checks a single `RepriceItinerary` bean instead of the decorator's class. `RepriceConfig`'s Javadoc names both counters (a correction of an existing comment).
 - `./gradlew build` green (1194 tests).
+
+## Task 2 — the panel and the docs
+
+### Evidence (red → green)
+
+1. **The panel.** `GrafanaProvisioningTest.loadsTheDashboardWithItsPanels` lists "Re-price results" after "HTTP requests", and `showsEachRepricesResultWithTheTwoUnconfirmableReasonsApart` pins its query (`sum by (result) (rate(reprice_result_total[$__rate_interval]))`) and the colours of `NO_TRIP_THAT_DAY` and `NONE_CONFIRMED`. Red: `No panel titled Re-price results`. Green: the panel beside "HTTP requests" (stacked, `NO_TRIP_THAT_DAY` orange, `NONE_CONFIRMED` red, its description saying what each reason means, that the two add up to the unconfirmable 503s, and that a re-price that throws shows only on the HTTP panel); "Alerts" and "Logs" moved one row down. `reprice_result_total` added to `StoredMetrics.NAMES` (the names every panel may query).
+2. **Seen on the stack.** The app rebuilt; one re-price (MAD–JFK, 200); Prometheus answered `reprice_result_total` with all six series, five at 0 and `PRICE_CHANGED` at 1; Grafana served the dashboard with its eleven panels, "Re-price results" among them.
+- **Docs:** `observability.md` (the panel's row, with the lone-trip case, the sum and the uncounted exceptions), the README's dashboard paragraph (eleven panels), `SOLUTION.md`'s observability paragraph, the user manual's Grafana table (eleven panels, the new row; "the other seven panels"), its PDF rebuilt, and a `v1.4.0` row in `increments.md`.
+- `./gradlew build` green (1195 tests).
