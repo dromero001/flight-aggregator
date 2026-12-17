@@ -2,7 +2,7 @@
 
 This manual shows how to use the Flight Aggregator: how a customer searches flights, how an admin watches the providers and starts an ingestion, how the team reads its metrics, traces and logs in Grafana, and how a developer tries the API in Swagger UI. It describes only what the application does.
 
-- **Version:** manual `v1.3.0`, for the application as released in `v1.3.0`, which added the departure date and the prices by day.
+- **Version:** manual `v1.4.0`, for the application as released in `v1.4.0`: `v1.3.0` added the departure date and the prices by day, `v1.4.0` the "Re-price results" panel in Grafana.
 - **Readers:** the reviewers of this take-home, and anyone who runs the stack on their own machine.
 - **Why it works the way it does:** the [architecture documents](../architecture/README.md) and [SOLUTION.md](../../SOLUTION.md). This manual links to them and does not repeat them.
 - **PDF:** [`user-manual.pdf`](user-manual.pdf) is generated from this file, which is the source of truth. To rebuild it after a change, run `node docs/user-manual/tools/build-pdf.cjs` from the repository's root; [tools](tools/README.md) lists what it needs.
@@ -32,7 +32,7 @@ This manual shows how to use the Flight Aggregator: how a customer searches flig
 | Prometheus | `http://localhost:9090` | Its alerts page and query screen |
 | Mock providers | `http://localhost:8081` | Alpha, Beta and Gamma |
 
-The screenshots in this manual come from a stack running `v1.3.0`, except those of a provider outage and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
+The screenshots in this manual come from a stack running `v1.3.0` or `v1.4.0`, except those of a provider outage and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
 
 ## 1. Customer: searching flights
 
@@ -141,7 +141,7 @@ While the price is checked, the card says "Checking the price…". Then it shows
 | "Price confirmed: €403.60" | The providers confirm the price the card showed. |
 | "Price changed: was €368.59, now €396.93" | The price has changed since the search. The card's price on the right shows the new one. |
 | "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route, leaving the same day. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight (a connection after midnight, for example). If no other flight that day can be confirmed, you get the next answer instead. |
-| "We can't confirm the price right now. Please try again in a few minutes." | No provider could confirm this flight or an alternative. |
+| "We can't confirm the price right now. Please try again in a few minutes." | Neither this flight nor another flight of its route leaving the same day could be confirmed: the providers did not confirm them, or no other flight leaves that day. |
 | "This flight is no longer available. Search again for current flights." | The flight is no longer on sale. |
 
 ![An opened card with "Price confirmed: €403.60" and a Select button](images/reprice-confirmed.png)
@@ -389,7 +389,7 @@ Your connection has made more than 60 searches or 10 price checks in the current
 
 ### "We can't confirm the price right now" (503 with Retry-After)
 
-No provider could confirm the flight or an alternative. The API answers `503` with a `Retry-After` header that says, in seconds, when to ask again (60). Open the card again after that. If it keeps happening, an admin checks the provider status: the providers may be down. The card says the same when the dashboard cannot reach the API.
+Neither the flight nor another flight of its route leaving the same day could be confirmed. The API answers `503` with a `Retry-After` header that says, in seconds, when to ask again (60). Open the card again after that, or choose another day if the route has few flights. If it keeps happening, the team tells the two causes apart on Grafana's **Re-price results** panel ([Monitoring with Grafana](#3-monitoring-with-grafana)): `NO_TRIP_THAT_DAY` means no other flight of the route leaves that day, `NONE_CONFIRMED` that other flights were tried and none was confirmed, and an admin then checks the provider status: the providers may be down. The card says the same when the dashboard cannot reach the API.
 
 A search answers `503` with `Retry-After` too when the database cannot read the flights in time. The dashboard then says "Flights could not be loaded. Search again in a moment." with a **Try again** button; a client of the API waits the `Retry-After` seconds before asking again.
 
