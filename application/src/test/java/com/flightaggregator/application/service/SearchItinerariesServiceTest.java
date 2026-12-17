@@ -56,22 +56,14 @@ class SearchItinerariesServiceTest {
   private static final SearchCriteria FROM_MADRID =
       new SearchCriteria(
           new SearchFilters(
-              Optional.of(MADRID),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty()),
+              Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
           SortOrder.PRICE);
 
   /** Every search to Madrid, from anywhere, by price. */
   private static final SearchCriteria TO_MADRID =
       new SearchCriteria(
           new SearchFilters(
-              Optional.empty(),
-              Optional.of(MADRID),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty()),
+              Optional.empty(), Optional.of(MADRID), Optional.empty(), Optional.empty()),
           SortOrder.PRICE);
 
   /** Every search from Madrid up to 200 euros, by price: never cached (Q3). */
@@ -81,7 +73,6 @@ class SearchItinerariesServiceTest {
               Optional.of(MADRID),
               Optional.empty(),
               Optional.of(Money.euros("200.00")),
-              Optional.empty(),
               Optional.empty()),
           SortOrder.PRICE);
 
@@ -156,8 +147,7 @@ class SearchItinerariesServiceTest {
                 Optional.of(MADRID),
                 Optional.of(new Airport("LHR")),
                 Optional.of(Money.euros("200.00")),
-                Optional.of(new Carrier("IB")),
-                Optional.empty()),
+                Optional.of(new Carrier("IB"))),
             SortOrder.DURATION);
 
     service().search(firstPage(everyFilter, 2));
@@ -261,11 +251,7 @@ class SearchItinerariesServiceTest {
     SearchCriteria byDeparture =
         new SearchCriteria(
             new SearchFilters(
-                Optional.of(MADRID),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty()),
+                Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
             SortOrder.DEPARTURE);
     SearchKey key = new SearchKey(GENERATION, byDeparture, 3);
     cache.put(
@@ -406,11 +392,7 @@ class SearchItinerariesServiceTest {
     SearchCriteria fromUnknown =
         new SearchCriteria(
             new SearchFilters(
-                Optional.of(unknown),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty()),
+                Optional.of(unknown), Optional.empty(), Optional.empty(), Optional.empty()),
             SortOrder.PRICE);
 
     service().search(firstPage(fromUnknown, 2));

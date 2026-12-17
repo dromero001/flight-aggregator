@@ -32,7 +32,11 @@ export function localTime(iso: string): string {
 
 /** "Fri 20 Nov": the date written in the string, at its own airport. */
 export function localDate(iso: string): string {
-  return DAY.format(new Date(`${wallClock(iso).date}T00:00:00Z`));
+  return calendarDay(wallClock(iso).date);
+}
+
+export function calendarDay(day: string): string {
+  return DAY.format(new Date(`${day}T00:00:00Z`));
 }
 
 const MILLIS_PER_DAY = 86_400_000;

@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * The search's query parameters as the client sent them, each absent or its text, and the query
- * they make (§4, §5.4, Q9). The filters follow {@link FilterParameters}' rules; a bad cursor is an
+ * they make (§4, §5.4, Q9). The filters follow {@link QueryParameters}' rules; a bad cursor is an
  * {@code InvalidCursorException}. A parameter the search does not take is refused too. The names,
  * the default and the largest page size are the ones {@link SearchController} reads and documents
  * in the contract.
@@ -31,7 +31,7 @@ record SearchParameters(
    * binds one to one, so the list cannot drift from them. They are in the order the docs and the
    * dashboard's filters list them.
    */
-  static final List<String> NAMES = FilterParameters.names(SearchParameters.class);
+  static final List<String> NAMES = QueryParameters.names(SearchParameters.class);
 
   static final String PRICE = "price";
   static final String DEPARTURE = "departure";
@@ -49,18 +49,18 @@ record SearchParameters(
 
   /** Refuses the request when it names a parameter the search does not take. */
   static void refuseUnknown(Collection<String> sent) {
-    FilterParameters.refuseUnknown("search", NAMES, sent);
+    QueryParameters.refuseUnknown("search", NAMES, sent);
   }
 
   SearchQuery toQuery() {
     return new SearchQuery(
         new SearchCriteria(
             new SearchFilters(
-                FilterParameters.airport("origin", origin),
-                FilterParameters.airport("destination", destination),
-                FilterParameters.maxPrice(maxPrice),
-                FilterParameters.carrier(carrier),
-                FilterParameters.date("departureDate", departureDate)),
+                QueryParameters.airport("origin", origin),
+                QueryParameters.airport("destination", destination),
+                QueryParameters.maxPrice(maxPrice),
+                QueryParameters.carrier(carrier)),
+            QueryParameters.date("departureDate", departureDate),
             sortOrder(sort)),
         limit(limit),
         Optional.ofNullable(cursor).map(CursorCodec::decode));
@@ -76,7 +76,7 @@ record SearchParameters(
 
   private static int limit(String limit) {
     int value =
-        FilterParameters.matching(limit, LIMIT, LIMIT_RULE)
+        QueryParameters.matching(limit, LIMIT, LIMIT_RULE)
             .map(Integer::parseInt)
             .orElse(DEFAULT_LIMIT);
     if (value < 1 || value > MAXIMUM_LIMIT) {

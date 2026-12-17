@@ -29,7 +29,7 @@ public record SearchKey(long generation, SearchCriteria criteria, int limit) {
         orDash(criteria.filters().destination().map(Airport::code)),
         orDash(criteria.filters().carrier().map(Carrier::code)),
         orDash(criteria.filters().maxPrice().map(price -> price.amount().toPlainString())),
-        orDash(criteria.filters().departureDate().map(LocalDate::toString)),
+        orDash(criteria.departureDate().map(LocalDate::toString)),
         Integer.toString(limit));
   }
 

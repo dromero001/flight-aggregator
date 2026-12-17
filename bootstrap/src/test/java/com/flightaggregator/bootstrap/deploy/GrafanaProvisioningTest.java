@@ -21,6 +21,7 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -286,7 +287,7 @@ class GrafanaProvisioningTest {
    * admin calls.
    */
   @Test
-  void showsTheSearchAndRepriceRequests() throws IOException, InterruptedException {
+  void showsThePublicRequests() throws IOException, InterruptedException {
     List<String> expressions =
         panel("HTTP requests")
             .path("targets")
@@ -297,8 +298,22 @@ class GrafanaProvisioningTest {
     assertThat(expressions)
         .isNotEmpty()
         .allSatisfy(
-            expression ->
-                assertThat(expression).contains("{uri=~\"/api/itineraries(/.+/reprice)?\"}"));
+            expression -> {
+              Matcher uris = Pattern.compile("uri=~\"([^\"]+)\"").matcher(expression);
+              assertThat(uris.find()).as(expression).isTrue();
+              assertThat(
+                      Stream.of(
+                          "/api/itineraries",
+                          "/api/itineraries/calendar",
+                          "/api/itineraries/{id}/reprice",
+                          "/api/admin/status",
+                          "/health"))
+                  .filteredOn(uri -> uri.matches(uris.group(1)))
+                  .containsExactly(
+                      "/api/itineraries",
+                      "/api/itineraries/calendar",
+                      "/api/itineraries/{id}/reprice");
+            });
     assertThat(expressions).anySatisfy(expression -> assertThat(expression).contains("outcome"));
     assertThat(
             expressions.stream()

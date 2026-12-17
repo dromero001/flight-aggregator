@@ -4,26 +4,24 @@ import com.flightaggregator.application.port.in.CalendarQuery;
 import com.flightaggregator.application.port.in.SearchFilters;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 
 record CalendarParameters(
     String origin, String destination, String carrier, String maxPrice, String firstDate) {
 
-  static final List<String> NAMES = FilterParameters.names(CalendarParameters.class);
+  static final List<String> NAMES = QueryParameters.names(CalendarParameters.class);
 
   static void refuseUnknown(Collection<String> sent) {
-    FilterParameters.refuseUnknown("calendar", NAMES, sent);
+    QueryParameters.refuseUnknown("calendar", NAMES, sent);
   }
 
   CalendarQuery toQuery() {
     return new CalendarQuery(
         new SearchFilters(
-            FilterParameters.airport("origin", origin),
-            FilterParameters.airport("destination", destination),
-            FilterParameters.maxPrice(maxPrice),
-            FilterParameters.carrier(carrier),
-            Optional.empty()),
-        FilterParameters.date("firstDate", firstDate)
+            QueryParameters.airport("origin", origin),
+            QueryParameters.airport("destination", destination),
+            QueryParameters.maxPrice(maxPrice),
+            QueryParameters.carrier(carrier)),
+        QueryParameters.date("firstDate", firstDate)
             .orElseThrow(
                 () ->
                     new InvalidParameterException(

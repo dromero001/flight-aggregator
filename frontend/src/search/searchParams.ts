@@ -25,38 +25,38 @@ export const FILTER_FIELDS: readonly FilterField[] = [
   'departureDate',
 ];
 
+type DayFreeField = Exclude<FilterField, 'departureDate'>;
+
+export type DayFreeFilters = Partial<Record<DayFreeField, string>>;
+
+const DAY_FREE_FIELDS = FILTER_FIELDS.filter(
+  (field): field is DayFreeField => field !== 'departureDate',
+);
+
+export function dayFreeFilters(criteria: SearchCriteria): DayFreeFilters {
+  const filters: DayFreeFilters = {};
+  for (const field of DAY_FREE_FIELDS) filters[field] = criteria[field];
+  return filters;
+}
+
 type Check = (value: string, today: string) => string | undefined;
+
+interface Field {
+  normalise: (value: string) => string;
+  check: Check;
+}
 
 function matching(pattern: (value: string) => boolean, message: string): Check {
   return (value) => (pattern(value) ? undefined : message);
 }
 
-const AIRPORT = matching(
-  (value) => /^[A-Z]{3}$/.test(value),
-  'Enter a 3-letter airport code, like MAD',
-);
+function upperCase(value: string): string {
+  return value.toUpperCase();
+}
 
-const RULES: Record<FilterField, Check> = {
-  origin: AIRPORT,
-  destination: AIRPORT,
-  carrier: matching(
-    (value) => /^[A-Z0-9]{2}$/.test(value),
-    'Enter a 2-character airline code, like IB',
-  ),
-  // The amount stays a string: it only has to be well formed and above zero.
-  maxPrice: matching(
-    (value) => /^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(value) && /[1-9]/.test(value),
-    'Enter an amount in euros above 0, like 150 or 149.99',
-  ),
-  departureDate: (value, today) => {
-    if (!isDay(value)) return 'Enter a date like 2027-02-14';
-    if (value < today) return 'Choose today or a later date';
-    if (value > lastDaySold(today)) {
-      return 'We can only show flights from today to 3 months ahead';
-    }
-    return undefined;
-  },
-};
+function asTyped(value: string): string {
+  return value;
+}
 
 /**
  * A decimal comma ("55,5") read as a dot. Text with more than one comma, or with a dot too
@@ -68,10 +68,44 @@ function withDecimalPoint(amount: string): string {
     : amount;
 }
 
+const AIRPORT: Field = {
+  normalise: upperCase,
+  check: matching((value) => /^[A-Z]{3}$/.test(value), 'Enter a 3-letter airport code, like MAD'),
+};
+
+const FIELDS: Record<FilterField, Field> = {
+  origin: AIRPORT,
+  destination: AIRPORT,
+  carrier: {
+    normalise: upperCase,
+    check: matching(
+      (value) => /^[A-Z0-9]{2}$/.test(value),
+      'Enter a 2-character airline code, like IB',
+    ),
+  },
+  maxPrice: {
+    normalise: withDecimalPoint,
+    // The amount stays a string: it only has to be well formed and above zero.
+    check: matching(
+      (value) => /^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(value) && /[1-9]/.test(value),
+      'Enter an amount in euros above 0, like 150 or 149.99',
+    ),
+  },
+  departureDate: {
+    normalise: asTyped,
+    check: (value, today) => {
+      if (!isDay(value)) return 'Enter a date like 2027-02-14';
+      if (value < today) return 'Choose today or a later date';
+      if (value > lastDaySold(today)) {
+        return 'We can only show flights from today to 3 months ahead';
+      }
+      return undefined;
+    },
+  },
+};
+
 function normalise(field: FilterField, raw: string | null): string {
-  const value = (raw ?? '').trim();
-  if (field === 'maxPrice') return withDecimalPoint(value);
-  return field === 'departureDate' ? value : value.toUpperCase();
+  return FIELDS[field].normalise((raw ?? '').trim());
 }
 
 export function parseSearch(
@@ -87,7 +121,7 @@ export function parseSearch(
     const value = normalise(field, params.get(field));
     if (!value) continue;
     criteria[field] = value;
-    const error = RULES[field](value, today);
+    const error = FIELDS[field].check(value, today);
     if (error) errors[field] = error;
   }
   const sort = params.get('sort');

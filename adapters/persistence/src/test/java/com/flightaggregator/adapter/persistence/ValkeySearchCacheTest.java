@@ -50,7 +50,6 @@ class ValkeySearchCacheTest {
               Optional.of(new Airport("MAD")),
               Optional.empty(),
               Optional.empty(),
-              Optional.empty(),
               Optional.empty()),
           SortOrder.PRICE);
 

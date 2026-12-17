@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, expect, test } from 'vitest';
 import type { DayPrice, SearchResponse } from '../api/types';
@@ -213,4 +213,27 @@ test('reads the prices again on Reload', async () => {
     expect(asked).toHaveLength(2);
   });
   expect(asked[1].toString()).toBe(asked[0].toString());
+});
+
+test("never shows the previous filters' prices while a new search's week loads", async () => {
+  const user = userEvent.setup();
+  const chosen = addDays(today, 10);
+  server.use(
+    http.get(CALENDAR, async ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      if (query.get('origin') === 'BCN') await delay('infinite');
+      return HttpResponse.json(week(query.get('firstDate') ?? '', { [chosen]: '200.00' }));
+    }),
+  );
+  renderAt(`/?origin=MAD&departureDate=${chosen}`);
+  await screen.findByRole('navigation', { name: 'Prices by day' });
+
+  await user.clear(screen.getByLabelText('From'));
+  await user.type(screen.getByLabelText('From'), 'BCN');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('status', { name: 'location' })).toHaveTextContent('origin=BCN');
+  });
+  expect(screen.queryByRole('navigation', { name: 'Prices by day' })).not.toBeInTheDocument();
 });

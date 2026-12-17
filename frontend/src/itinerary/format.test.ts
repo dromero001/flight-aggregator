@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Leg } from '../api/types';
 import { connecting, direct } from '../test/fixtures';
 import {
+  calendarDay,
   daysLater,
   duration,
   flight,
@@ -102,4 +103,8 @@ test("labels a flight with its airline's name", () => {
 
 test('labels a flight of an unknown carrier with its code alone', () => {
   expect(flight({ ...direct().legs[0], carrier: 'ZZ', flightNumber: 120 })).toBe('ZZ 120');
+});
+
+test('writes a calendar day as the cards write a date', () => {
+  expect(calendarDay('2027-02-14')).toBe('Sun 14 Feb');
 });

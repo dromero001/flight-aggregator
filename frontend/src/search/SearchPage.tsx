@@ -4,7 +4,13 @@ import { FilterBar } from './FilterBar';
 import { PriceStrip } from './PriceStrip';
 import { ResultsList } from './ResultsList';
 import styles from './SearchPage.module.css';
-import { parseSearch, toSearchParams, type SearchFilters, type SortOrder } from './searchParams';
+import {
+  dayFreeFilters,
+  parseSearch,
+  toSearchParams,
+  type SearchFilters,
+  type SortOrder,
+} from './searchParams';
 import { SortTabs } from './SortTabs';
 import { useSearchResets } from './useItinerarySearch';
 
@@ -36,7 +42,7 @@ export function SearchPage() {
       <SortTabs value={criteria.sort} onChange={sortBy} />
       {valid && criteria.departureDate && (
         <PriceStrip
-          filters={criteria}
+          filters={dayFreeFilters(criteria)}
           chosen={criteria.departureDate}
           today={today}
           onPick={(departureDate) => {

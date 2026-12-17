@@ -49,11 +49,7 @@ class SearchConfigTest {
       new SearchQuery(
           new SearchCriteria(
               new SearchFilters(
-                  Optional.of(MADRID),
-                  Optional.empty(),
-                  Optional.empty(),
-                  Optional.empty(),
-                  Optional.empty()),
+                  Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
               SortOrder.PRICE),
           20,
           Optional.empty());

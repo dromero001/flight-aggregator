@@ -1,8 +1,8 @@
 package com.flightaggregator.adapter.persistence;
 
-import static java.util.stream.Collectors.joining;
-
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 record Condition(String sql, List<Object> values) {
 
@@ -10,9 +10,12 @@ record Condition(String sql, List<Object> values) {
     this(sql, List.of(values));
   }
 
-  static Condition all(List<Condition> conditions) {
+  Condition and(Condition other) {
     return new Condition(
-        conditions.stream().map(Condition::sql).collect(joining(" AND ")),
-        conditions.stream().flatMap(condition -> condition.values().stream()).toList());
+        sql + " AND " + other.sql, Stream.concat(values.stream(), other.values.stream()).toList());
+  }
+
+  Condition and(Optional<Condition> other) {
+    return other.map(this::and).orElse(this);
   }
 }

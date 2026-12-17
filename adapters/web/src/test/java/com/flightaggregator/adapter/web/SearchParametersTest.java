@@ -33,8 +33,7 @@ class SearchParametersTest {
                         Optional.of(new Airport("MAD")),
                         Optional.of(new Airport("JFK")),
                         Optional.of(Money.euros("100.00")),
-                        Optional.of(new Carrier("IB")),
-                        Optional.empty()),
+                        Optional.of(new Carrier("IB"))),
                     SortOrder.PRICE),
                 20,
                 Optional.empty()));
@@ -47,7 +46,7 @@ class SearchParametersTest {
     SearchQuery query =
         new SearchParameters(null, null, null, null, "2027-02-14", null, null, null).toQuery();
 
-    assertThat(query.criteria().filters().departureDate()).contains(LocalDate.of(2027, 2, 14));
+    assertThat(query.criteria().departureDate()).contains(LocalDate.of(2027, 2, 14));
   }
 
   @ParameterizedTest
@@ -56,7 +55,7 @@ class SearchParametersTest {
     SearchQuery query =
         new SearchParameters(null, null, null, null, day, null, null, null).toQuery();
 
-    assertThat(query.criteria().filters().departureDate()).contains(LocalDate.parse(day));
+    assertThat(query.criteria().departureDate()).contains(LocalDate.parse(day));
   }
 
   @Test

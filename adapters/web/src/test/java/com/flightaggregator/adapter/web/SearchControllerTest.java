@@ -84,7 +84,7 @@ class SearchControllerTest {
 
     assertThat(search.queries())
         .singleElement()
-        .extracting(query -> query.criteria().filters().departureDate())
+        .extracting(query -> query.criteria().departureDate())
         .isEqualTo(Optional.of(LocalDate.of(2027, 2, 14)));
   }
 

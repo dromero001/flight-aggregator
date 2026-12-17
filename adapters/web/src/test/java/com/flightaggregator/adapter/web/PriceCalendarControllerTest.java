@@ -15,6 +15,8 @@ import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
 import com.flightaggregator.domain.Money;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @WebMvcTest(PriceCalendarController.class)
 @Import(PriceCalendarControllerTest.Calendar.class)
@@ -99,18 +102,19 @@ class PriceCalendarControllerTest {
                     Optional.of(new Airport("MAD")),
                     Optional.of(new Airport("JFK")),
                     Optional.of(Money.euros("500")),
-                    Optional.of(new Carrier("IB")),
-                    Optional.empty()),
+                    Optional.of(new Carrier("IB"))),
                 FIRST));
   }
 
   @ParameterizedTest(name = "{0}={1}")
   @CsvSource({"origin, MADR", "maxPrice, 0", "carrier, IBX", "firstDate, 2027-02-30"})
   void answersAProblemNamingEachBadParameter(String parameter, String value) throws Exception {
-    mvc.perform(
-            get("/api/itineraries/calendar")
-                .param("firstDate", "2027-02-11")
-                .param(parameter, value))
+    Map<String, String> parameters = new LinkedHashMap<>(Map.of("firstDate", "2027-02-11"));
+    parameters.put(parameter, value);
+    MockHttpServletRequestBuilder request = get("/api/itineraries/calendar");
+    parameters.forEach(request::param);
+
+    mvc.perform(request)
         .andExpect(status().isBadRequest())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
         .andExpect(jsonPath("$.detail").value(startsWith(parameter + " ")));

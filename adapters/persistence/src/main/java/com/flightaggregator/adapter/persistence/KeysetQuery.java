@@ -23,18 +23,9 @@ record KeysetQuery(String sql, List<Object> parameters) {
       Slot slot, SearchCriteria criteria, Optional<SeekPosition> after, int limit, Instant now) {
     SortKey key = SortKey.of(criteria.sort());
     Condition conditions =
-        Condition.all(
-            Stream.concat(
-                    FilterConditions.of(criteria.filters(), now).stream(),
-                    after
-                        .map(
-                            position ->
-                                new Condition(
-                                    "(" + key.column() + ", id) > (?, ?)",
-                                    key.value().apply(position),
-                                    position.id().value()))
-                        .stream())
-                .toList());
+        FilterConditions.of(criteria.filters(), now)
+            .and(criteria.departureDate().map(day -> FilterConditions.departingBetween(day, day)))
+            .and(after.map(key::after));
     return new KeysetQuery(
         "SELECT legs FROM "
             + slot.table()
@@ -48,6 +39,11 @@ record KeysetQuery(String sql, List<Object> parameters) {
 
   /** A sort order's column, and its value at a seek position as the column's parameter. */
   private record SortKey(String column, Function<SeekPosition, Object> value) {
+
+    Condition after(SeekPosition position) {
+      return new Condition(
+          "(" + column + ", id) > (?, ?)", value.apply(position), position.id().value());
+    }
 
     static SortKey of(SortOrder sort) {
       return switch (sort) {

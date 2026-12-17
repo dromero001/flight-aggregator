@@ -19,6 +19,7 @@ services:
       POSTGRES_DB: flightaggregator
       POSTGRES_USER: flightaggregator
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres-password}
+    command: ["postgres", "-c", "max_locks_per_transaction=256"]
     # Not published: only the app, on the compose network, reaches the database.
     volumes:
       - postgres-data:/var/lib/postgresql

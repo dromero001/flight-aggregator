@@ -4,6 +4,21 @@
 - **Tooling:** Claude Code (Claude Opus 5.5) as the controller; reviewer subagents from `.claude/agents/`
 - **Goal:** add the date filter the hiring team missed, and extend the generated inventory so a search finds flights up to three months ahead.
 
+## What happened
+
+1. **The scope, then the questions.** The request went through `brief-scope` (a proposal with each line's source and the extras apart) and a grill-me of seven questions, one at a time, each with a recommendation; nothing was built before the user confirmed the shared understanding.
+2. **Five tasks, each test first and reviewed twice.** The 90-day window recalibrated to about a million itineraries; the `departureDate` filter in the API; the price calendar endpoint; the dashboard's date field and strip; the docs, the measurements and the user manual. After every task a `functional-reviewer` and then a `code-reviewer`; every task needed one fix round. The reviews caught real defects the tests had not: an impossible day in a link blanked the page, a typed day out of range showed the browser's message instead of the agreed one, a keyboard pick lost the focus, a test passed for the wrong reason, and the last day offered was one past what the providers sell (found by asking the running stack, not by a test).
+3. **A rule from the user mid-way: no comments in the code.** Every comment the change had added was removed and the code it explained renamed or restructured; the reviewers checked the whole branch for it.
+4. **The end-of-plan review on the whole change.** Functional, code and risk reviewers together found what no task review could: the 90-day horizon nearly triples the locks a search takes (about 1,400 against PostgreSQL's default of 64 per connection), the calendar was on no Grafana panel, and a simpler shape for the filters once both reads existed.
+
+## Decisions
+
+The user's, Q1 to Q7 and the extras, are quoted below and in the [plan](../../planning/plans/2026-12-17-date-filter.md). The controller's, each recorded in the [progress report](../../planning/progress/2026-12-17-date-filter.md) and reviewed: the calendar takes a `firstDate` the dashboard computes, since only the dashboard knows the horizon; a day without flights leaves `lowestPrice` out, as re-price leaves out a previous price; the calendar has its own rate-limit counter at the search's value; the last day sold is today + 89. Four questions went to the user and are recorded there: the re-price alternative's day, caching the calendar, the highlighted day, and a counterpart to the scope guard.
+
+## Lesson
+
+A requirement any user of the domain expects is a question, not a scope decision: session 10's omission was answered here by asking first and building second. And a whole-change review sees what per-task reviews cannot: the per-task reviewers each approved their slice, while the effect of three times as many partitions on PostgreSQL's lock table only showed once one reviewer looked at the change as an operator would.
+
 ## Prompts that added value
 
 - *"They criticised us very negatively because, among the filters, we had not included a date filter. Add the filter and extend the seeds as much as you need to have results up to 3 months ahead."*: reversed the non-goal "date filter" of the design spec §2 (the lesson of [session 10](10-unverified-date-filter-assumption.md)), and widened the mocks' rolling window from 30 days to about 90.

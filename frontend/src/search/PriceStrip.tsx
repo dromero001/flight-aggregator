@@ -1,11 +1,11 @@
-import { localDate, price } from '../itinerary/format';
+import { calendarDay, price } from '../itinerary/format';
 import { firstDayAround } from './days';
 import styles from './PriceStrip.module.css';
-import type { SearchFilters } from './searchParams';
+import type { DayFreeFilters } from './searchParams';
 import { usePriceCalendar } from './usePriceCalendar';
 
 interface PriceStripProps {
-  filters: SearchFilters;
+  filters: DayFreeFilters;
   chosen: string;
   today: string;
   onPick: (day: string) => void;
@@ -18,7 +18,7 @@ export function PriceStrip({ filters, chosen, today, onPick }: PriceStripProps) 
     <nav aria-label="Prices by day" className={styles.strip}>
       <ul className={styles.days}>
         {days.map(({ date, lowestPrice }) => {
-          const label = localDate(`${date}T00:00`);
+          const label = calendarDay(date);
           const current = date === chosen ? 'date' : undefined;
           return (
             <li key={date} className={styles.day}>

@@ -116,7 +116,6 @@ public final class RepriceItineraryService implements RepriceItinerary {
                 Optional.of(choice.origin()),
                 Optional.of(choice.destination()),
                 Optional.empty(),
-                Optional.empty(),
                 Optional.empty()),
             SortOrder.PRICE);
     return reader

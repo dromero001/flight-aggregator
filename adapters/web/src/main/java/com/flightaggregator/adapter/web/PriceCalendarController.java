@@ -50,31 +50,30 @@ public final class PriceCalendarController {
               schema = @Schema(implementation = ProblemDetail.class)))
   List<DayPriceResponse> calendar(
       @Parameter(
-              description = "The airport the trip departs from: a three-letter code, in any case",
-              schema = @Schema(pattern = FilterParameters.AIRPORT))
+              description = QueryParameters.ORIGIN_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AIRPORT))
           @RequestParam(name = "origin", required = false)
           String origin,
       @Parameter(
-              description = "The airport the trip arrives at: a three-letter code, in any case",
-              schema = @Schema(pattern = FilterParameters.AIRPORT))
+              description = QueryParameters.DESTINATION_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AIRPORT))
           @RequestParam(name = "destination", required = false)
           String destination,
       @Parameter(
-              description = "The highest final price in euros, inclusive, above 0",
-              schema = @Schema(pattern = FilterParameters.AMOUNT))
+              description = QueryParameters.MAX_PRICE_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AMOUNT))
           @RequestParam(name = "maxPrice", required = false)
           String maxPrice,
       @Parameter(
-              description =
-                  "The airline that operates every leg: a two-character code, in any case",
-              schema = @Schema(pattern = FilterParameters.CARRIER))
+              description = QueryParameters.CARRIER_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.CARRIER))
           @RequestParam(name = "carrier", required = false)
           String carrier,
       @Parameter(
               required = true,
               description =
                   "The first of the seven days, in the origin airport's local time: an ISO date",
-              schema = @Schema(type = "string", format = "date", pattern = FilterParameters.DATE))
+              schema = @Schema(type = "string", format = "date", pattern = QueryParameters.DATE))
           @RequestParam(name = "firstDate", required = false)
           String firstDate,
       HttpServletRequest request) {

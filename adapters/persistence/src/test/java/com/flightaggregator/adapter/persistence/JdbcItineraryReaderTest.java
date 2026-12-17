@@ -201,8 +201,7 @@ class JdbcItineraryReaderTest {
             Optional.ofNullable(origin).map(Airport::new),
             Optional.ofNullable(destination).map(Airport::new),
             Optional.ofNullable(maxPrice).map(Money::euros),
-            Optional.ofNullable(carrier).map(Carrier::new),
-            Optional.empty()),
+            Optional.ofNullable(carrier).map(Carrier::new)),
         SortOrder.PRICE);
   }
 
@@ -298,11 +297,7 @@ class JdbcItineraryReaderTest {
     publish(fromMadrid, fromBarcelona);
     SearchFilters fromMad =
         new SearchFilters(
-            Optional.of(new Airport("MAD")),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty());
+            Optional.of(new Airport("MAD")), Optional.empty(), Optional.empty(), Optional.empty());
 
     assertThat(
             reader.lowestPrices(
@@ -311,14 +306,7 @@ class JdbcItineraryReaderTest {
   }
 
   private static SearchCriteria onDay(LocalDate day) {
-    return new SearchCriteria(
-        new SearchFilters(
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.of(day)),
-        SortOrder.PRICE);
+    return new SearchCriteria(SearchFilters.NONE, Optional.of(day), SortOrder.PRICE);
   }
 
   /**

@@ -21,19 +21,17 @@ class PriceCalendarServiceTest {
   private static final LocalDate FIRST = LocalDate.of(2027, 2, 11);
   private static final SearchFilters FROM_MADRID =
       new SearchFilters(
-          Optional.of(new Airport("MAD")),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty());
+          Optional.of(new Airport("MAD")), Optional.empty(), Optional.empty(), Optional.empty());
+
+  private record Asked(SearchFilters filters, LocalDate first, LocalDate last, Instant now) {}
 
   @Test
   void listsTheSevenDaysFromTheFirstWithTheirLowestPrice() {
-    List<String> asked = new ArrayList<>();
+    List<Asked> asked = new ArrayList<>();
     var service =
         new PriceCalendarService(
             (filters, first, last, now) -> {
-              asked.add(filters + " " + first + ".." + last + " at " + now);
+              asked.add(new Asked(filters, first, last, now));
               return Map.of(
                   FIRST.plusDays(1), Money.euros("120.00"), FIRST.plusDays(6), Money.euros("80"));
             },
@@ -50,6 +48,6 @@ class PriceCalendarServiceTest {
             new DayPrice(FIRST.plusDays(4), Optional.empty()),
             new DayPrice(FIRST.plusDays(5), Optional.empty()),
             new DayPrice(FIRST.plusDays(6), Optional.of(Money.euros("80.00"))));
-    assertThat(asked).containsExactly(FROM_MADRID + " 2027-02-11..2027-02-17 at " + NOW);
+    assertThat(asked).containsExactly(new Asked(FROM_MADRID, FIRST, FIRST.plusDays(6), NOW));
   }
 }

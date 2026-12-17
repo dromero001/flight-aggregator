@@ -12,17 +12,25 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-final class FilterParameters {
+final class QueryParameters {
 
   static final String AIRPORT = "^[A-Za-z]{3}$";
   static final String CARRIER = "^[A-Za-z0-9]{2}$";
   static final String AMOUNT = "^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$";
   static final String DATE = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
+  static final String ORIGIN_DESCRIPTION =
+      "The airport the trip departs from: a three-letter code, in any case";
+  static final String DESTINATION_DESCRIPTION =
+      "The airport the trip arrives at: a three-letter code, in any case";
+  static final String MAX_PRICE_DESCRIPTION =
+      "The highest final price in euros, inclusive, above 0";
+  static final String CARRIER_DESCRIPTION =
+      "The airline that operates every leg: a two-character code, in any case";
 
   private static final String MAX_PRICE_RULE =
       "maxPrice must be an amount in euros above 0, with at most two decimals, like 150 or 149.99";
 
-  private FilterParameters() {}
+  private QueryParameters() {}
 
   static List<String> names(Class<? extends Record> parameters) {
     return Arrays.stream(parameters.getRecordComponents()).map(RecordComponent::getName).toList();

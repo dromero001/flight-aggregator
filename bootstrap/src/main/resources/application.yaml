@@ -90,13 +90,15 @@ rate-limit:
   # (the look-to-book cost, spec 6.2), so it has 10 a minute, on its own counter. Every action needs
   # a limit of at least 1 request in a window of at least 1 ms: see RateLimitProperties.
   actions:
-    search: &search-limit
+    search:
       requests: 60
       window: PT1M
     reprice:
       requests: 10
       window: PT1M
-    calendar: *search-limit
+    calendar:
+      requests: 60
+      window: PT1M
 
 ingestion:
   # A run that would build more itineraries publishes nothing (R7).

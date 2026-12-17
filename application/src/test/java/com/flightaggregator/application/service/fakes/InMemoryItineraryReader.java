@@ -42,7 +42,7 @@ public final class InMemoryItineraryReader implements ItineraryReader {
     if (criteria.sort() != SortOrder.PRICE
         || criteria.filters().maxPrice().isPresent()
         || criteria.filters().carrier().isPresent()
-        || criteria.filters().departureDate().isPresent()
+        || criteria.departureDate().isPresent()
         || after.isPresent()) {
       throw new UnsupportedOperationException(
           "This fake reads only first pages by route: " + criteria);

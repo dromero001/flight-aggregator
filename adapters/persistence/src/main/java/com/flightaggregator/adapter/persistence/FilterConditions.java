@@ -4,9 +4,6 @@ import com.flightaggregator.application.port.in.SearchFilters;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 
 final class FilterConditions {
 
@@ -15,22 +12,19 @@ final class FilterConditions {
 
   private FilterConditions() {}
 
-  static List<Condition> of(SearchFilters filters, Instant now) {
-    return Stream.of(
-            Optional.of(new Condition("departure > ?", ProviderTime.instantParameter(now))),
-            filters.origin().map(origin -> new Condition("origin = ?", origin.code())),
+  static Condition of(SearchFilters filters, Instant now) {
+    return new Condition("departure > ?", ProviderTime.instantParameter(now))
+        .and(filters.origin().map(origin -> new Condition("origin = ?", origin.code())))
+        .and(
             filters
                 .destination()
-                .map(destination -> new Condition("destination = ?", destination.code())),
-            filters.maxPrice().map(maxPrice -> new Condition("price <= ?", maxPrice.amount())),
-            filters.carrier().map(carrier -> new Condition("single_carrier = ?", carrier.code())),
-            filters.departureDate().map(day -> departingBetween(day, day)))
-        .flatMap(Optional::stream)
-        .toList();
+                .map(destination -> new Condition("destination = ?", destination.code())))
+        .and(filters.maxPrice().map(maxPrice -> new Condition("price <= ?", maxPrice.amount())))
+        .and(filters.carrier().map(carrier -> new Condition("single_carrier = ?", carrier.code())));
   }
 
   static Condition departingBetween(LocalDate first, LocalDate last) {
-    return Condition.all(List.of(partitionsCovering(first, last), localDayBetween(first, last)));
+    return partitionsCovering(first, last).and(localDayBetween(first, last));
   }
 
   private static Condition partitionsCovering(LocalDate first, LocalDate last) {

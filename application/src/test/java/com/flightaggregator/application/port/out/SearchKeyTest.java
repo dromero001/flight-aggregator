@@ -22,8 +22,8 @@ class SearchKeyTest {
                 Optional.of(new Airport("MAD")),
                 Optional.of(new Airport("LHR")),
                 Optional.of(Money.euros("150")),
-                Optional.of(new Carrier("IB")),
-                Optional.of(LocalDate.of(2027, 2, 14))),
+                Optional.of(new Carrier("IB"))),
+            Optional.of(LocalDate.of(2027, 2, 14)),
             SortOrder.DURATION);
 
     assertThat(new SearchKey(7, criteria, 20).value())

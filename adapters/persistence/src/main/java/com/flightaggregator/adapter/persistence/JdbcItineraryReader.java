@@ -1,6 +1,7 @@
 package com.flightaggregator.adapter.persistence;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.toMap;
 
 import com.flightaggregator.application.port.in.InventoryUnavailableException;
 import com.flightaggregator.application.port.in.SearchCriteria;
@@ -17,9 +18,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -79,11 +77,10 @@ public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPr
       SearchFilters filters, LocalDate first, LocalDate last, Instant now) {
     return snapshot.read(
         () -> {
-          List<Condition> conditions = new ArrayList<>(FilterConditions.of(filters, now));
-          conditions.add(FilterConditions.departingBetween(first, last));
-          Condition where = Condition.all(conditions);
-          Map<LocalDate, Money> lowest = new HashMap<>();
-          jdbc.sql(
+          Condition where =
+              FilterConditions.of(filters, now).and(FilterConditions.departingBetween(first, last));
+          return jdbc
+              .sql(
                   "SELECT "
                       + FilterConditions.LOCAL_DEPARTURE_DAY
                       + " AS day, min(price) AS lowest FROM "
@@ -93,12 +90,13 @@ public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPr
                       + " GROUP BY 1")
               .params(where.values())
               .query(
-                  rs -> {
-                    lowest.put(
-                        rs.getObject("day", LocalDate.class),
-                        new Money(rs.getBigDecimal("lowest")));
-                  });
-          return lowest;
+                  (rs, row) ->
+                      Map.entry(
+                          rs.getObject("day", LocalDate.class),
+                          new Money(rs.getBigDecimal("lowest"))))
+              .list()
+              .stream()
+              .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
         });
   }
 

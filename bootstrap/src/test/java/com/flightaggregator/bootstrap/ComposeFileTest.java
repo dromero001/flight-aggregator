@@ -61,6 +61,13 @@ class ComposeFileTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
+  void locksEnoughRelationsForSearchesAcrossEveryDayPartition() throws IOException {
+    assertThat((List<String>) ComposeFile.services().get("postgres").get("command"))
+        .containsSequence("-c", "max_locks_per_transaction=256");
+  }
+
+  @Test
   void runsTheValkeyImageTheTestsRun() throws IOException {
     assertThat(ComposeFile.services().get("valkey").get("image")).isEqualTo(ValkeyImage.NAME);
   }
