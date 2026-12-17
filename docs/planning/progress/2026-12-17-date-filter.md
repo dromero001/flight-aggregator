@@ -17,3 +17,8 @@ Plan: [date filter and a 3-month horizon](../plans/2026-12-17-date-filter.md). D
 - **Functional reviewer: CHANGES REQUESTED.** I1: `docs/architecture/ingestion.md:41` and `:122` still said 37 days ahead, and no task listed that file. M1: the plan named the alert `PartitionsRunningOut`; it is `PartitionHorizonShort`.
 - **Code reviewer: CHANGES REQUESTED.** I1: stale numbers in touched files: the Partitions tile's description in the Grafana dashboard ("below 34 days"), `IngestionMetrics`' Javadoc ("37 just after a run") and `ingestion.md`. I2: about 98 day partitions per slot instead of about 38, and the plan did not measure the search without a date again. M3: nothing ties `PARTITION_DAYS_AHEAD` (97) to the alert's 94, so raising one alone would leave every test green and the alert late. M4: a lambda parameter named like its method in `GrafanaProvisioningTest.override`.
 - **Fix round 1:** `ingestion.md` at 97; the tile's description names the alert's threshold instead of a number (the new test keeps the two equal); the Javadoc at 97; the plan's alert name corrected; Task 5 now measures again plan 5 Task 13's 24 page combinations and the origin-only and destination-only searches, and names the three values (90, 97, 94) in one place in the spec; M4 fixed (`rule`). **M3 is recorded for the end-of-plan review** (a Minor opens no round).
+- **Re-review of fix round 1 (`f153b1b`): functional APPROVED, code APPROVED.** Task 1 is done. Open for the end-of-plan review: M3.
+
+## Task 2 — the `departureDate` filter in the API
+
+### Evidence (red → green)
