@@ -307,7 +307,7 @@ Open **Dashboards → Flight aggregator**, or go straight to `http://localhost:3
 | Discarded records | Records rejected in the last hour, by provider and reason |
 | Partitions | How many days ahead the inventory's storage is ready, and rows outside them |
 | HTTP requests | Searches and re-prices per second by outcome, with their latency |
-| Re-price results | Price checks per second by answer. "No trip that day" (orange): the chosen flight could not be confirmed and no other flight of its route leaves that day. "None confirmed" (red): other flights that day were tried and none could be confirmed, as when providers are down |
+| Re-price results | Price checks per second by answer. `NO_TRIP_THAT_DAY` (orange): the chosen flight could not be confirmed and no other flight of its route leaves that day; when it is the only flight that day, a provider failure shows here too. `NONE_CONFIRMED` (red): other flights that day were tried and none could be confirmed, as when providers are down |
 | Alerts | Every alert rule and its state |
 | Logs | The aggregator's log lines, newest first |
 
@@ -315,7 +315,7 @@ Open **Dashboards → Flight aggregator**, or go straight to `http://localhost:3
 
 *The top of the dashboard. Scroll down for the other seven panels.*
 
-To look at one panel on its own, hover over its title, open the panel's menu and choose **View**, or press `v` while the pointer is over the panel. **Back to dashboard** returns to all ten.
+To look at one panel on its own, hover over its title, open the panel's menu and choose **View**, or press `v` while the pointer is over the panel. **Back to dashboard** returns to all eleven.
 
 ![The Ingestion panel on its own: runs by outcome, run duration and failed runs in a row over the last three hours](images/grafana-panel-ingestion.png)
 

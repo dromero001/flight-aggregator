@@ -250,8 +250,18 @@ class GrafanaProvisioningTest {
             panel
                 .at("/fieldConfig/overrides")
                 .valueStream()
-                .map(override -> override.at("/matcher/options").asString()))
-        .contains("NO_TRIP_THAT_DAY", "NONE_CONFIRMED");
+                .collect(
+                    Collectors.toMap(
+                        override -> override.at("/matcher/options").asString(),
+                        override -> override.at("/properties/0/value/fixedColor").asString())))
+        .containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                "CONFIRMED", "green",
+                "PRICE_CHANGED", "blue",
+                "ALTERNATIVE", "purple",
+                "NOT_FOUND", "text",
+                "NO_TRIP_THAT_DAY", "orange",
+                "NONE_CONFIRMED", "red"));
   }
 
   /**
