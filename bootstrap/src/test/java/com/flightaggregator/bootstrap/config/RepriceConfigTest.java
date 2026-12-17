@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.flightaggregator.application.port.in.RepriceItinerary;
 import com.flightaggregator.application.port.in.RepriceResult;
+import com.flightaggregator.application.port.in.RepriceResult.Unconfirmable;
 import com.flightaggregator.application.port.in.SearchCriteria;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.out.Clock;
@@ -19,7 +20,6 @@ import com.flightaggregator.application.port.out.ProviderUnavailableException;
 import com.flightaggregator.application.port.out.Publication;
 import com.flightaggregator.application.port.out.StoreOutcome;
 import com.flightaggregator.application.port.out.StoredPage;
-import com.flightaggregator.application.service.RepriceItineraryService;
 import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
 import com.flightaggregator.domain.Itinerary;
@@ -82,11 +82,26 @@ class RepriceConfigTest {
 
   @Test
   void declaresTheRepriceUseCase() {
+    runner.run(context -> assertThat(context).hasSingleBean(RepriceItinerary.class));
+  }
+
+  @Test
+  void countsTheWiredUseCasesAnswers() {
+    route = IntStream.rangeClosed(1, 2).mapToObj(RepriceConfigTest::toBarcelona).toList();
+
     runner.run(
-        context ->
-            assertThat(context)
-                .getBean(RepriceItinerary.class)
-                .isInstanceOf(RepriceItineraryService.class));
+        context -> {
+          context.getBean(RepriceItinerary.class).reprice(route.getFirst().id());
+
+          assertThat(
+                  context
+                      .getBean(SimpleMeterRegistry.class)
+                      .get("reprice.result")
+                      .tag("result", "NONE_CONFIRMED")
+                      .counter()
+                      .count())
+              .isEqualTo(1);
+        });
   }
 
   /**
@@ -102,7 +117,8 @@ class RepriceConfigTest {
           RepriceResult result =
               context.getBean(RepriceItinerary.class).reprice(route.getFirst().id());
 
-          assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+          assertThat(result)
+              .isEqualTo(new RepriceResult.Unconfirmable(Unconfirmable.Reason.NONE_CONFIRMED));
           assertThat(asked)
               .containsExactlyElementsOf(
                   route.subList(0, 4).stream().map(trip -> trip.legs().getFirst().key()).toList());

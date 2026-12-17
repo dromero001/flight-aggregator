@@ -234,8 +234,34 @@ class GrafanaProvisioningTest {
             "Discarded records",
             "Partitions",
             "HTTP requests",
+            "Re-price results",
             "Alerts",
             "Logs");
+  }
+
+  @Test
+  void showsEachRepricesResultWithTheTwoUnconfirmableReasonsApart()
+      throws IOException, InterruptedException {
+    JsonNode panel = panel("Re-price results");
+
+    assertThat(panel.path("targets").valueStream().map(target -> target.path("expr").asString()))
+        .containsExactly("sum by (result) (rate(reprice_result_total[$__rate_interval]))");
+    assertThat(
+            panel
+                .at("/fieldConfig/overrides")
+                .valueStream()
+                .collect(
+                    Collectors.toMap(
+                        override -> override.at("/matcher/options").asString(),
+                        override -> override.at("/properties/0/value/fixedColor").asString())))
+        .containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                "CONFIRMED", "green",
+                "PRICE_CHANGED", "blue",
+                "ALTERNATIVE", "purple",
+                "NOT_FOUND", "#8e8e8e",
+                "NO_TRIP_THAT_DAY", "orange",
+                "NONE_CONFIRMED", "red"));
   }
 
   /**

@@ -133,7 +133,8 @@ class RepriceControllerTest {
    */
   @Test
   void answers503WithRetryAfterAndTheMessage() throws Exception {
-    reprice.answer(new RepriceResult.Unconfirmable());
+    reprice.answer(
+        new RepriceResult.Unconfirmable(RepriceResult.Unconfirmable.Reason.NONE_CONFIRMED));
 
     mvc.perform(post("/api/itineraries/{id}/reprice", MADRID_BARCELONA.id().value()))
         .andExpect(status().isServiceUnavailable())

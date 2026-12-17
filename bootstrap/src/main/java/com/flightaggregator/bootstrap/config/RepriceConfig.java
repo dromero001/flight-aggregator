@@ -9,6 +9,7 @@ import com.flightaggregator.application.port.out.ItineraryRepository;
 import com.flightaggregator.application.port.out.OfferStore;
 import com.flightaggregator.application.service.RepriceItineraryService;
 import com.flightaggregator.bootstrap.observability.CountedItineraryRepository;
+import com.flightaggregator.bootstrap.observability.CountedRepriceItinerary;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -17,8 +18,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * The re-price use case (§6.3, §6.5), over the three providers and the stores; what becomes of each
- * of its updates in place is counted (§6.10).
+ * The re-price use case (§6.3, §6.5), over the three providers and the stores; each of its answers,
+ * and what becomes of each of its updates in place, is counted (§6.10).
  */
 @Configuration(proxyBeanMethods = false)
 class RepriceConfig {
@@ -38,13 +39,15 @@ class RepriceConfig {
       Clock clock,
       MeterRegistry meters,
       ThreadFactory contextThreads) {
-    return new RepriceItineraryService(
-        reader,
-        offers,
-        providers,
-        new CountedItineraryRepository(itineraries, meters),
-        clock,
-        SETTINGS,
-        contextThreads);
+    return new CountedRepriceItinerary(
+        new RepriceItineraryService(
+            reader,
+            offers,
+            providers,
+            new CountedItineraryRepository(itineraries, meters),
+            clock,
+            SETTINGS,
+            contextThreads),
+        meters);
   }
 }
