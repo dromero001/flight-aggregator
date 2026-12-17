@@ -42,7 +42,6 @@ class SearchParametersTest {
         .isEqualTo(new SearchParameters(null, null, null, "100", null, null, null, null).toQuery());
   }
 
-  /** The departure day, an ISO calendar date (session 11, Q1). */
   @Test
   void readsTheDepartureDate() {
     SearchQuery query =
@@ -51,11 +50,6 @@ class SearchParametersTest {
     assertThat(query.criteria().filters().departureDate()).contains(LocalDate.of(2027, 2, 14));
   }
 
-  /**
-   * Session 11, Q4: only a malformed date is refused. A day already gone or past the horizon is a
-   * valid search that finds no flights; the API knows neither today in the origin's time zone nor
-   * the providers' horizon.
-   */
   @ParameterizedTest
   @CsvSource({"2020-01-01", "9999-12-31"})
   void acceptsADayAlreadyGoneOrPastTheHorizon(String day) {
@@ -65,7 +59,6 @@ class SearchParametersTest {
     assertThat(query.criteria().filters().departureDate()).contains(LocalDate.parse(day));
   }
 
-  /** The rule the 400's detail gives for a date the search cannot read. */
   @Test
   void explainsTheDateItExpects() {
     assertThatThrownBy(

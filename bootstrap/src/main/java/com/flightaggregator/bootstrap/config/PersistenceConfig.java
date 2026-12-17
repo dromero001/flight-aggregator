@@ -52,9 +52,6 @@ class PersistenceConfig {
         transactions, json.tokenStreamFactory(), PARTITION_DAYS_AHEAD);
   }
 
-  /**
-   * The search's reader, and the price calendar's (session 11): one class reads the active slot.
-   */
   @Bean
   JdbcItineraryReader itineraryReader(DataSourceTransactionManager transactions, JsonMapper json) {
     return new JdbcItineraryReader(transactions, json.tokenStreamFactory());

@@ -78,7 +78,6 @@ class SearchControllerTest {
                 new SearchCriteria(SearchFilters.NONE, SortOrder.PRICE), 20, Optional.empty()));
   }
 
-  /** Session 11, Q1: the departure day is passed on as a date. */
   @Test
   void searchesByDepartureDate() throws Exception {
     mvc.perform(get("/api/itineraries?departureDate=2027-02-14")).andExpect(status().isOk());

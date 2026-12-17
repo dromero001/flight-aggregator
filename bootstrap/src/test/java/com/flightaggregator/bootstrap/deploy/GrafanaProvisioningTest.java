@@ -45,7 +45,6 @@ class GrafanaProvisioningTest {
   /** Mounted by compose where the dashboards' provider reads them. */
   private static final String DASHBOARDS = "../deploy/grafana/dashboards";
 
-  /** The ingestion alert rules Prometheus loads (AlertRulesTest). */
   private static final String INGESTION_RULES = "../deploy/prometheus/rules/ingestion.rules.yaml";
 
   /** The dashboard, by the fixed uid its file sets. */
@@ -367,10 +366,6 @@ class GrafanaProvisioningTest {
     }
   }
 
-  /**
-   * The Partitions tile turns red where PartitionHorizonShort fires, so the horizon (spec 4.3) is
-   * changed in one place and the other follows or this fails.
-   */
   @Test
   void showsThePartitionHorizonRedWhereItsAlertFires() throws IOException, InterruptedException {
     Matcher rule =
@@ -393,7 +388,6 @@ class GrafanaProvisioningTest {
     return override(panel, refId, "mappings").orElse(panel.at("/fieldConfig/defaults/mappings"));
   }
 
-  /** The value a panel's override for one query's refId gives a field property, if it has one. */
   private static Optional<JsonNode> override(JsonNode panel, String refId, String property) {
     return panel
         .at("/fieldConfig/overrides")

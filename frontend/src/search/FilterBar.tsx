@@ -29,7 +29,6 @@ const CONTROLS: Record<
 
 interface FilterBarProps {
   criteria: SearchCriteria;
-  /** The browser's own date, read once by the page for every part of it. */
   today: string;
   errors: FieldErrors;
   onSubmit: (filters: SearchFilters) => void;
@@ -53,8 +52,7 @@ export function FilterBar({ criteria, today, errors, onSubmit }: FilterBarProps)
   const [draft, setDraft] = useState(fromUrl);
   const [shownKey, setShownKey] = useState(urlKey);
   const listsId = useId();
-  // A date picker offers only the days the providers sell, from today on (session 11, Q4 and Q5).
-  const dayRange = { min: today, max: lastDay(today) };
+  const daysSold = { min: today, max: lastDay(today) };
   // The inputs follow the URL (Back, Forward, a normalised search) without remounting the form, which would drop the focus. A sort change leaves the URL's filters alone, so unsent typing stays.
   if (shownKey !== urlKey) {
     setShownKey(urlKey);
@@ -77,8 +75,6 @@ export function FilterBar({ criteria, today, errors, onSubmit }: FilterBarProps)
   }
 
   return (
-    // noValidate: the date picker's min and max grey out the days outside them, but a day typed out
-    // of range is explained by the dashboard's own message (session 11, Q4), not the browser's.
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       {FILTER_FIELDS.map((field) => {
         const { label, type = 'text', inputMode, suggestions } = CONTROLS[field];
@@ -92,7 +88,7 @@ export function FilterBar({ criteria, today, errors, onSubmit }: FilterBarProps)
                 className={styles.input}
                 name={field}
                 type={type}
-                {...(type === 'date' ? dayRange : {})}
+                {...(type === 'date' ? daysSold : {})}
                 inputMode={inputMode}
                 list={suggestions && `${listsId}-${suggestions}`}
                 value={draft[field]}

@@ -54,7 +54,6 @@ class PriceCalendarControllerTest {
     calendar.failure = Optional.empty();
   }
 
-  /** A read that outruns its bound is the search's 503, with the same wait (§6.5). */
   @Test
   void answers503WithRetryAfterWhenTheInventoryCannotBeReadInTime() throws Exception {
     calendar.failure =
@@ -70,11 +69,6 @@ class PriceCalendarControllerTest {
         .andExpect(jsonPath("$.status").value(503));
   }
 
-  /**
-   * Session 11, Q6: each day with its lowest price under every filter of the search, written as the
-   * search writes a price; a day without flights has none, left out as the re-price leaves out a
-   * previous price it does not have.
-   */
   @Test
   void answersEachDayWithItsLowestPrice() throws Exception {
     mvc.perform(
@@ -110,7 +104,6 @@ class PriceCalendarControllerTest {
                 FIRST));
   }
 
-  /** Each bad value is a 400 whose detail names its parameter, as for the search. */
   @ParameterizedTest(name = "{0}={1}")
   @CsvSource({"origin, MADR", "maxPrice, 0", "carrier, IBX", "firstDate, 2027-02-30"})
   void answersAProblemNamingEachBadParameter(String parameter, String value) throws Exception {
@@ -125,7 +118,6 @@ class PriceCalendarControllerTest {
     assertThat(calendar.queries).isEmpty();
   }
 
-  /** The calendar has no day to start from without firstDate. */
   @Test
   void answersAProblemWithoutAFirstDate() throws Exception {
     mvc.perform(get("/api/itineraries/calendar?origin=MAD"))
@@ -135,7 +127,6 @@ class PriceCalendarControllerTest {
     assertThat(calendar.queries).isEmpty();
   }
 
-  /** The search's own parameters mean nothing here, so they are refused like a misspelt one. */
   @Test
   void answersAProblemNamingAParameterItDoesNotTake() throws Exception {
     mvc.perform(get("/api/itineraries/calendar?firstDate=2027-02-11&departureDate=2027-02-14"))

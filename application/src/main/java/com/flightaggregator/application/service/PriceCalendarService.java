@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The price calendar: seven days read in one query (session 11, Q6). */
 public final class PriceCalendarService implements PriceCalendar {
 
   private static final int DAYS = 7;

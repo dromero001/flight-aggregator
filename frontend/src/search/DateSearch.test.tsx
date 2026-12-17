@@ -16,7 +16,6 @@ import { PRICE_CALENDAR } from './usePriceCalendar';
 const CALENDAR = '*/api/itineraries/calendar';
 const EMPTY_PAGE: SearchResponse = { itineraries: [], nextCursor: null, inventoryChanged: false };
 
-/** Seven days from `first`, priced where `prices` says. */
 function week(first: string, prices: Record<string, string> = {}): DayPrice[] {
   return Array.from({ length: 7 }, (_, index) => {
     const date = addDays(first, index);
@@ -25,9 +24,7 @@ function week(first: string, prices: Record<string, string> = {}): DayPrice[] {
   });
 }
 
-/** The query of every calendar request, in order. */
 let asked: URLSearchParams[] = [];
-/** How many searches were sent. */
 let searches = 0;
 
 beforeEach(() => {
@@ -65,10 +62,6 @@ function renderAt(url: string) {
 
 const today = localToday();
 
-/**
- * Session 11, Q6: seven days centred on the chosen one, each with its lowest price under the
- * search's filters, "—" for a day without flights.
- */
 test('shows the lowest price of each day around the chosen date', async () => {
   const chosen = addDays(today, 10);
   server.use(
@@ -85,7 +78,6 @@ test('shows the lowest price of each day around the chosen date', async () => {
   expect(days).toHaveLength(7);
   expect(days[1]).toHaveTextContent('€120.50');
   expect(days[0]).toHaveTextContent('—');
-  // A day without flights offers nothing to click (Q6).
   expect(within(days[0]).queryByRole('button')).not.toBeInTheDocument();
   expect(Object.fromEntries(asked[0])).toEqual({
     origin: 'MAD',
@@ -94,7 +86,6 @@ test('shows the lowest price of each day around the chosen date', async () => {
   });
 });
 
-/** Session 11, Q6: a click on a day with flights searches that day; the day searched is marked. */
 test('searches a day with flights when it is clicked', async () => {
   const user = userEvent.setup();
   const chosen = addDays(today, 10);
@@ -121,7 +112,6 @@ test('searches a day with flights when it is clicked', async () => {
   ).toHaveTextContent('€99.00');
 });
 
-/** Session 11, Q6: a calendar that fails leaves no strip, and the search's flights are shown. */
 test('hides the strip when the calendar fails, and still shows the flights', async () => {
   server.use(
     http.get('*/api/itineraries', () =>
@@ -142,8 +132,6 @@ test('hides the strip when the calendar fails, and still shows the flights', asy
 
   const flights = await screen.findByRole('region', { name: 'Flights' });
   expect(await within(flights).findAllByRole('listitem')).toHaveLength(1);
-  // The 503 has been answered and not retried, so the strip is absent for the failure, not because
-  // it is still loading.
   await waitFor(() => {
     expect(
       queryClient.getQueryCache().findAll({ queryKey: [PRICE_CALENDAR] })[0]?.state.status,
@@ -153,7 +141,6 @@ test('hides the strip when the calendar fails, and still shows the flights', asy
   expect(screen.queryByRole('navigation', { name: 'Prices by day' })).not.toBeInTheDocument();
 });
 
-/** Without a date there is no day to centre on, so the calendar is not asked for. */
 test('shows no strip and asks for no calendar without a date', async () => {
   renderAt('/?origin=MAD');
 
@@ -162,10 +149,6 @@ test('shows no strip and asks for no calendar without a date', async () => {
   expect(asked).toEqual([]);
 });
 
-/**
- * Session 11, Q4: a day before today, or past the horizon, as a link may carry it, shows why in its
- * field and is not searched.
- */
 test.each([
   ['before today', addDays(today, -1), 'Choose today or a later date'],
   ['past the horizon', addDays(today, 90), 'We can only show flights from today to 3 months ahead'],
@@ -184,7 +167,6 @@ test('has no accessibility violations with the strip shown', async () => {
   expect(await axe(container)).toHaveNoViolations();
 });
 
-/** A keyboard user who picks a day keeps the focus on it while the new week loads and after. */
 test('keeps the focus on a day picked with the keyboard', async () => {
   const user = userEvent.setup();
   const chosen = addDays(today, 10);
@@ -212,7 +194,6 @@ test('keeps the focus on a day picked with the keyboard', async () => {
   });
 });
 
-/** "Reload" reads a new generation (Q4-A), so the strip's prices are read again with the flights. */
 test('reads the prices again on Reload', async () => {
   const user = userEvent.setup();
   server.use(

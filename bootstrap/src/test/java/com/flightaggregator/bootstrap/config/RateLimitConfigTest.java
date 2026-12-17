@@ -63,10 +63,6 @@ class RateLimitConfigTest {
         });
   }
 
-  /**
-   * Session 11: the dashboard asks for the calendar beside each dated search, so it has its own
-   * counter at the search's limit instead of halving the searches a person may make.
-   */
   @Test
   void admitsSixtyCalendarsAMinuteFromOneAddress() {
     runner.run(

@@ -6,7 +6,6 @@ import { axe } from '../test/axe';
 import { AIRPORT_CITIES } from './airports';
 import { FilterBar } from './FilterBar';
 
-/** The browser's own date, as the page passes it. */
 const TODAY = '2027-01-10';
 
 test('has no accessibility violations while a field is invalid', async () => {
@@ -139,7 +138,6 @@ test("sends an airline's name typed in Airline, in any case and with spaces, as 
   expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ carrier: 'UX' }));
 });
 
-/** Session 11, Q4 and Q5: the date picker offers only today to 90 days ahead. */
 test('offers departure dates from today to the horizon', () => {
   render(<FilterBar today={TODAY} criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
 

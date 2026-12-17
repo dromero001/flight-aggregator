@@ -74,7 +74,6 @@ test('searches a departure date and another day from the prices around it', asyn
   const strip = page.getByRole('navigation', { name: 'Prices by day' });
   await expect(strip.getByRole('listitem')).toHaveCount(7);
 
-  // Another day with flights, from the strip: the search moves to it.
   await strip.locator('button:not([aria-current])').first().click();
   await expect(page).not.toHaveURL(new RegExp(`departureDate=${day}`));
   const picked = new URL(page.url()).searchParams.get('departureDate') ?? '';
@@ -82,13 +81,7 @@ test('searches a departure date and another day from the prices around it', asyn
   await expect(strip.locator('[aria-current="date"]')).toHaveCount(1);
 });
 
-/**
- * Session 11, Q4: a day typed past the last day sold, or before today, gets the dashboard's own
- * message, not the browser's, and is not searched.
- */
 test('explains a departure date it cannot search, typed in the form', async ({ page }) => {
-  // Like any invalid filter, the day goes into the URL and its field explains it; no API call
-  // carries it.
   const dated: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('departureDate=') || request.url().includes('firstDate=')) {

@@ -74,10 +74,6 @@ public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPr
         });
   }
 
-  /**
-   * One grouped read of the active slot: the days come from {@link
-   * FilterConditions#LOCAL_DEPARTURE_DAY}, the rows from the search's own filter conditions.
-   */
   @Override
   public Map<LocalDate, Money> lowestPrices(
       SearchFilters filters, LocalDate first, LocalDate last, Instant now) {
@@ -94,7 +90,6 @@ public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPr
                       + publication.read().slot().table()
                       + " WHERE "
                       + where.sql()
-                      // By position: a column named day would win over the output alias.
                       + " GROUP BY 1")
               .params(where.values())
               .query(

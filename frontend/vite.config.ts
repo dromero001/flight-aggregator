@@ -12,8 +12,6 @@ export default defineConfig({
     exclude: ['**/node_modules/**', 'e2e/**/*.spec.ts'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    // East of Greenwich, so a test can tell the browser's own date from the day in UTC (session 11),
-    // whatever zone the machine or the CI runner is in.
     env: { TZ: 'Europe/Madrid' },
   },
 });

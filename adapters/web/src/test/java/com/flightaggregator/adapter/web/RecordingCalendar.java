@@ -9,10 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Test double: seven days from the first, the second priced at 120.50 when the first is {@link
- * #FIRST}, recording every query it is asked, or throwing the failure the test sets.
- */
 final class RecordingCalendar implements PriceCalendar {
 
   static final LocalDate FIRST = LocalDate.of(2027, 2, 11);

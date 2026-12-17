@@ -42,7 +42,6 @@ test('has no axe violations', async ({ page }) => {
   await expect(page.getByText(/^No flights match these filters\./)).toBeVisible();
   await expectNoAxeViolations(page);
 
-  // A dated search, with the lowest price of the days around it (session 11).
   const day = dayFromToday(10);
   await page.goto(`/?origin=MAD&departureDate=${day}`);
   await expect(page.getByRole('navigation', { name: 'Prices by day' })).toBeVisible();

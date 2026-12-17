@@ -172,6 +172,10 @@ The calendar's grouped read (seven days, 42 to 48 days ahead):
 - **The date filter reads only the partitions around the day:** a date alone 3 to 16 ms; with an origin or a route about 1 ms warm.
 - **The calendar** takes 24 to 31 ms with no filter, 4 to 11 ms with an origin, 1 to 2 ms with a route. On the 30-day data (Task 3) the unfiltered case took 75 to 131 ms: the same million itineraries now spread over three times as many days, so a week holds fewer rows. This is within "a few tens of milliseconds" (Q6's threshold), which supports the recommendation to leave the calendar uncached (pending with the user).
 
+### No comments in the code (the user's rule, 2026-12-17)
+
+The user asked for no comments in the code: one that seems necessary means the code is not clean enough ([session 11](../../ai/sessions/11-date-filter.md)). Every comment this change had added was removed: all of them from the files it created, and the added ones from the files it modified, keeping the existing comments it only corrected (such as 37 → 97 days). Where a comment had explained something, the code now says it: `FilterConditions.earliestStartAnywhere` and `latestEndAnywhere` name the day's bounds at the widest offsets, and `FilterBar`'s `daysSold` names the picker's range. `npm run verify` (202 tests) and `./gradlew build` (1,183 tests) green. One run of the build failed `ProviderHttpTest.timesOutAStalledBody` in `adapters:providers`, which this change does not touch (an `InputStream` read on a stalled body under load); it passed three reruns and the next full build: a flaky test of its own, for the end-of-plan review.
+
 ## For the user to decide
 
 - **Should the re-price alternative stay on the chosen day?** `RepriceItineraryService` still offers the next cheapest confirmable itinerary of the route on any day, as before the date filter (the user manual shows an alternative leaving on another day). Now that the customer picks the day, the alternative could be limited to the chosen itinerary's local departure day. Raised by the functional reviewer of Task 2; nothing changes until the user decides.

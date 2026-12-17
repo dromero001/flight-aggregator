@@ -25,7 +25,6 @@ export const FILTER_FIELDS: readonly FilterField[] = [
   'departureDate',
 ];
 
-/** A field's rule: the message for a value it refuses, or undefined; some read today's date. */
 type Check = (value: string, today: string) => string | undefined;
 
 function matching(pattern: (value: string) => boolean, message: string): Check {
@@ -76,7 +75,6 @@ function normalise(field: FilterField, raw: string | null): string {
   return field === 'departureDate' ? value : value.toUpperCase();
 }
 
-/** `today` is the day the date rules read: the page passes the browser's own (session 11, Q4). */
 export function parseSearch(
   params: URLSearchParams,
   today: string,

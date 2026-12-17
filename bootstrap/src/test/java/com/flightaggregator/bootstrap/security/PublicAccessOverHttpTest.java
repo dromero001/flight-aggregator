@@ -37,10 +37,6 @@ class PublicAccessOverHttpTest {
         .isEqualTo(HttpStatus.OK);
   }
 
-  /**
-   * The price calendar is public like the search it sits beside (session 11, Q6): seven days
-   * answered without a token, with no price on a day the inventory has nothing for.
-   */
   @Test
   void anAnonymousCalendarIsAnswered() {
     ResponseEntity<String> week =

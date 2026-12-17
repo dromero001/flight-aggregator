@@ -11,11 +11,6 @@ interface PriceStripProps {
   onPick: (day: string) => void;
 }
 
-/**
- * Seven days around the chosen one with their lowest price (session 11, Q6): a day with flights
- * searches that day when clicked; a day without shows "—". Nothing shows while it loads or when it
- * fails: the strip never stands in the search's way.
- */
 export function PriceStrip({ filters, chosen, today, onPick }: PriceStripProps) {
   const { data: days } = usePriceCalendar(filters, firstDayAround(chosen, today));
   if (!days) return null;

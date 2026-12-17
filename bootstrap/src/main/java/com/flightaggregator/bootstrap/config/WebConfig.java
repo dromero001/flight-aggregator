@@ -44,8 +44,9 @@ class WebConfig {
                 .title("Flight aggregator API")
                 .version("1.0.0")
                 .description(
-                    "Searches the flights aggregated from every provider and re-prices a chosen"
-                        + " itinerary live, both public and rate-limited per client address; with"
+                    "Searches the flights aggregated from every provider, gives the lowest price"
+                        + " of each day around a date, and re-prices a chosen itinerary live, all"
+                        + " public and rate-limited per client address; with"
                         + " a token holding the ADMIN role, reads the inventory's and each"
                         + " provider's status and starts an ingestion."))
         .servers(List.of(new Server().url("/").description("The host serving this contract")));

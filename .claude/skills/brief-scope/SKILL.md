@@ -16,7 +16,7 @@ The brief and the user's recorded decisions define the scope. Everything else is
 | **REQUIRED** | The brief, as summarised in the design spec (`docs/planning/design-spec.md`) §2 Goals and §4 Domain, and `docs/ai/sessions/01-requirements-clarification.md` |
 | **AGREED** | Decisions recorded in the spec (§5, §6, sections marked "decided") and in `docs/ai/sessions/` |
 | **IMPLIED** | Something a REQUIRED or AGREED item cannot work without at all (e.g. a `cursor` parameter for keyset pagination). If the item could ship without it, it is an EXTRA |
-| **NON-GOAL** | Spec §2 Non-goals (date filter, round trips, other currencies, codeshare, more than 2 stops, load testing). Never propose these |
+| **NON-GOAL** | Spec §2 Non-goals (round trips, other currencies, codeshare, more than 2 stops, load testing). Never propose these |
 | **EXTRA** | Anything you cannot trace to one of the rows above, including details you consider standard practice |
 
 **Open decisions** (spec §10, e.g. observability, CI): a goal named in one word makes only its **minimum** REQUIRED — the smallest set that lets a reviewer see the goal working. Put that minimum in the Proposal with the source `(minimum for §10.N)`. Every further metric, dashboard, alert, panel, service or tool is an EXTRA.
@@ -42,7 +42,8 @@ The default for every extra is **out**. Do not build it, describe it as decided,
 | Origin, Destination, Max Price and Carrier filters, all optional | REQUIRED |
 | Sort by price, departure or duration | AGREED (§5.4) |
 | `cursor` and page size parameters | IMPLIED by keyset pagination |
-| Date filter | NON-GOAL |
+| Departure date filter (one day, the origin's local time) | AGREED (session 11, Q1) |
+| Price calendar: seven days around a dated search | AGREED (session 11, Q2, Q6) |
 | Stops filter, "Cheapest" badge, popular-route chips, airline logos, SLO burn-rate alerts | EXTRA |
 
 ## Red flags — stop and move the item to Extras

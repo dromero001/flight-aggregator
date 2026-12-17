@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 class CalendarQueryTest {
 
-  /** The calendar spans several days, so filters that already choose one are a caller's error. */
   @Test
   void refusesFiltersThatChooseADay() {
     SearchFilters onADay =

@@ -16,11 +16,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * The public price calendar (session 11, Q6): the lowest price of each of seven days, for the
- * dashboard's strip above a dated search. It takes the search's filters, read by the same rules,
- * and the first day; the dashboard chooses that day, since only it knows the horizon (Q5).
- */
 @RestController
 public final class PriceCalendarController {
 

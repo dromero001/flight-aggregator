@@ -376,10 +376,6 @@ class OpenApiContractTest {
         .containsExactlyElementsOf(admin ? List.of("bearer") : List.of());
   }
 
-  /**
-   * The calendar's parameters (session 11, Q6): the search's filters, read by the same patterns,
-   * and the first day, required, as an ISO date.
-   */
   @Test
   void documentsTheCalendarsParameters() throws Exception {
     Map<String, JsonNode> parameters = new LinkedHashMap<>();

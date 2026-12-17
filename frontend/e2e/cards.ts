@@ -57,7 +57,6 @@ export async function shownTimes(page: Page): Promise<{ departure: number; arriv
   );
 }
 
-/** The day each card leaves, at its origin: the date its departure's `<time dateTime>` is written in. */
 async function shownDepartureDays(page: Page): Promise<string[]> {
   const cards = await page.getByRole('article').all();
   return Promise.all(
@@ -67,7 +66,6 @@ async function shownDepartureDays(page: Page): Promise<string[]> {
   );
 }
 
-/** Polls until every card leaves on `day` in its origin's local time (session 11, Q1). */
 export async function expectEveryCardOn(page: Page, day: string): Promise<void> {
   await expect
     .poll(async () => [...new Set(await shownDepartureDays(page))], {

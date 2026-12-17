@@ -27,7 +27,6 @@ class PriceCalendarServiceTest {
           Optional.empty(),
           Optional.empty());
 
-  /** Session 11, Q6: seven days from the first, each with its lowest price or none. */
   @Test
   void listsTheSevenDaysFromTheFirstWithTheirLowestPrice() {
     List<String> asked = new ArrayList<>();

@@ -12,13 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * The rules of the search's filter parameters, which the price calendar reads too: their patterns,
- * documented in the contract, and how each value is read (§4, Q9). Each value must match its
- * pattern in full, ASCII only, so a code that upper-cases into another one (the dotless {@code ı})
- * is refused; a bad value is an {@link InvalidParameterException} whose message starts with the
- * parameter's name.
- */
 final class FilterParameters {
 
   static final String AIRPORT = "^[A-Za-z]{3}$";
@@ -31,15 +24,10 @@ final class FilterParameters {
 
   private FilterParameters() {}
 
-  /** The components of a record of parameters, in order: the names its endpoint binds. */
   static List<String> names(Class<? extends Record> parameters) {
     return Arrays.stream(parameters.getRecordComponents()).map(RecordComponent::getName).toList();
   }
 
-  /**
-   * Refuses the request when it names a parameter the endpoint does not take, so a misspelt one
-   * never widens the search; {@code endpoint} names it in the message ("The search takes …").
-   */
   static void refuseUnknown(String endpoint, List<String> names, Collection<String> sent) {
     List<String> unknown = sent.stream().filter(name -> !names.contains(name)).toList();
     if (!unknown.isEmpty()) {
@@ -70,7 +58,6 @@ final class FilterParameters {
         .map(value -> new Carrier(value.toUpperCase(Locale.ROOT)));
   }
 
-  /** A well-formed day that is not in the calendar, such as 2027-02-30, is refused too. */
   static Optional<LocalDate> date(String parameter, String date) {
     String rule = parameter + " must be a date like 2027-02-14";
     return matching(date, DATE, rule)
@@ -84,7 +71,6 @@ final class FilterParameters {
             });
   }
 
-  /** The value, when the client sent one, refused with the rule unless it matches in full. */
   static Optional<String> matching(String value, String pattern, String rule) {
     if (value != null && !value.matches(pattern)) {
       throw new InvalidParameterException(rule);
