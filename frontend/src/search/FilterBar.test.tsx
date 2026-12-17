@@ -70,7 +70,7 @@ test("suggests the dataset's airlines in Airline, by code and name", () => {
   expect(suggestions).toContainEqual(['U2', 'U2 — easyJet']);
 });
 
-test('submits the four filters', async () => {
+test('submits every filter, the departure date included', async () => {
   const onSubmit = vi.fn();
   const user = userEvent.setup();
   render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={onSubmit} />);
@@ -79,6 +79,7 @@ test('submits the four filters', async () => {
   await user.type(screen.getByLabelText('To'), 'JFK');
   await user.type(screen.getByLabelText('Airline'), 'IB');
   await user.type(screen.getByLabelText('Max price'), '149.99');
+  await user.type(screen.getByLabelText('Date'), '2027-02-14');
   await user.click(screen.getByRole('button', { name: 'Search' }));
 
   expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
@@ -86,6 +87,7 @@ test('submits the four filters', async () => {
     destination: 'JFK',
     carrier: 'IB',
     maxPrice: '149.99',
+    departureDate: '2027-02-14',
   });
 });
 
@@ -131,4 +133,16 @@ test("sends an airline's name typed in Airline, in any case and with spaces, as 
   await user.click(screen.getByRole('button', { name: 'Search' }));
 
   expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ carrier: 'UX' }));
+});
+
+/** Session 11, Q4 and Q5: the date picker offers only today to 90 days ahead. */
+test('offers departure dates from today to the horizon', () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2027, 0, 10, 9, 0));
+  render(<FilterBar criteria={{ sort: 'price' }} errors={{}} onSubmit={vi.fn()} />);
+  vi.useRealTimers();
+
+  const date = screen.getByLabelText('Date');
+  expect(date).toHaveAttribute('min', '2027-01-10');
+  expect(date).toHaveAttribute('max', '2027-04-09');
 });

@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './axe.js';
 import { expectEveryCardFrom, REPRICE_ANSWERED_WITHIN_MS } from './cards.js';
+import { dayFromToday } from './days.js';
 
-/** More than the controls before "Load more": four filters, Search, the sort, 20 cards, Select. */
+/** More than the controls before "Load more": five filters, Search, the sort, 20 cards, Select. */
 const MAX_TAB_PRESSES = 40;
 
 /**
@@ -39,6 +40,12 @@ test('has no axe violations', async ({ page }) => {
   // The empty state: no fare is that low.
   await page.goto('/?maxPrice=0.01');
   await expect(page.getByText(/^No flights match these filters\./)).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // A dated search, with the lowest price of the days around it (session 11).
+  const day = dayFromToday(10);
+  await page.goto(`/?origin=MAD&departureDate=${day}`);
+  await expect(page.getByRole('navigation', { name: 'Prices by day' })).toBeVisible();
   await expectNoAxeViolations(page);
 
   // A field error, from a hand-edited URL.

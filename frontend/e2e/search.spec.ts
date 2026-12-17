@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectEveryCardFrom, shownPrices, shownTimes } from './cards.js';
+import { expectEveryCardFrom, expectEveryCardOn, shownPrices, shownTimes } from './cards.js';
+import { dayFromToday } from './days.js';
 
 function isNonDecreasing(values: number[]): boolean {
   return values.every((value, index) => index === 0 || values[index - 1] <= value);
@@ -58,6 +59,27 @@ test('filters by origin and keeps the search in the URL', async ({ page }) => {
   await page.goForward();
   await expect(page.getByLabel('From')).toHaveValue('MAD');
   await expectEveryCardFrom(page, 'MAD');
+});
+
+test('searches a departure date and another day from the prices around it', async ({ page }) => {
+  const day = dayFromToday(10);
+  await page.goto('/');
+
+  await page.getByLabel('From').fill('MAD');
+  await page.getByLabel('Date').fill(day);
+  await page.getByRole('button', { name: 'Search' }).click();
+
+  await expect(page).toHaveURL(new RegExp(`departureDate=${day}`));
+  await expectEveryCardOn(page, day);
+  const strip = page.getByRole('navigation', { name: 'Prices by day' });
+  await expect(strip.getByRole('listitem')).toHaveCount(7);
+
+  // Another day with flights, from the strip: the search moves to it.
+  await strip.locator('button:not([aria-current])').first().click();
+  await expect(page).not.toHaveURL(new RegExp(`departureDate=${day}`));
+  const picked = new URL(page.url()).searchParams.get('departureDate') ?? '';
+  await expectEveryCardOn(page, picked);
+  await expect(strip.locator('[aria-current="date"]')).toHaveCount(1);
 });
 
 test('sorts by departure and by duration', async ({ page }) => {

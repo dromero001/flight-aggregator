@@ -87,3 +87,38 @@ test('keeps an amount with more than one comma as typed, and rejects it', () => 
   expect(criteria.maxPrice).toBe('1,2,3');
   expect(errors).toEqual({ maxPrice: 'Enter an amount in euros above 0, like 150 or 149.99' });
 });
+
+/** Session 11, Q1: the departure day, an ISO date, kept in the URL like the other filters. */
+test('reads and writes the departure date', () => {
+  const criteria: SearchCriteria = { departureDate: '2027-02-14', sort: 'price' };
+
+  const parsed = parseSearch(toSearchParams(criteria));
+
+  expect(parsed.criteria).toEqual(criteria);
+  expect(parsed.errors).toEqual({});
+});
+
+/** Session 11, Q4: a day before the system's own date is never searched. */
+test('reports a departure date before today as a field error', () => {
+  const params = new URLSearchParams({ departureDate: '2027-01-09' });
+
+  expect(parseSearch(params, '2027-01-10').errors).toEqual({
+    departureDate: 'Choose today or a later date',
+  });
+  expect(
+    parseSearch(new URLSearchParams({ departureDate: '2027-01-10' }), '2027-01-10').errors,
+  ).toEqual({});
+});
+
+/**
+ * Session 11, Q4 and Q5: the providers sell 90 days, today and the 89 after it, and the field says
+ * so past them.
+ */
+test('reports a departure date past the horizon with the days it can search', () => {
+  expect(
+    parseSearch(new URLSearchParams({ departureDate: '2027-04-10' }), '2027-01-10').errors,
+  ).toEqual({ departureDate: 'We can only show flights from today to 3 months ahead' });
+  expect(
+    parseSearch(new URLSearchParams({ departureDate: '2027-04-09' }), '2027-01-10').errors,
+  ).toEqual({});
+});
