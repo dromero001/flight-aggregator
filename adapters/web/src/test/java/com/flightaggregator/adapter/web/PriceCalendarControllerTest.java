@@ -9,15 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.flightaggregator.application.port.in.CalendarQuery;
-import com.flightaggregator.application.port.in.DayPrice;
 import com.flightaggregator.application.port.in.InventoryUnavailableException;
-import com.flightaggregator.application.port.in.PriceCalendar;
 import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.domain.Airport;
+import com.flightaggregator.domain.Carrier;
 import com.flightaggregator.domain.Money;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,33 +35,6 @@ import org.springframework.test.web.servlet.MockMvc;
 class PriceCalendarControllerTest {
 
   private static final LocalDate FIRST = LocalDate.of(2027, 2, 11);
-
-  /** Test double: two priced days of seven, recording every query it is asked. */
-  static final class RecordingCalendar implements PriceCalendar {
-
-    final List<CalendarQuery> queries = new ArrayList<>();
-    Optional<RuntimeException> failure = Optional.empty();
-
-    @Override
-    public List<DayPrice> week(CalendarQuery query) {
-      queries.add(query);
-      failure.ifPresent(
-          e -> {
-            throw e;
-          });
-      return query
-          .firstDay()
-          .datesUntil(query.firstDay().plusDays(7))
-          .map(
-              day ->
-                  new DayPrice(
-                      day,
-                      day.equals(FIRST.plusDays(1))
-                          ? Optional.of(Money.euros("120.5"))
-                          : Optional.empty()))
-          .toList();
-    }
-  }
 
   @TestConfiguration(proxyBeanMethods = false)
   static class Calendar {
@@ -101,11 +71,16 @@ class PriceCalendarControllerTest {
   }
 
   /**
-   * Session 11, Q6: each day with its lowest price, written as the search writes a price, or null.
+   * Session 11, Q6: each day with its lowest price under every filter of the search, written as the
+   * search writes a price; a day without flights has none, left out as the re-price leaves out a
+   * previous price it does not have.
    */
   @Test
   void answersEachDayWithItsLowestPrice() throws Exception {
-    mvc.perform(get("/api/itineraries/calendar?origin=mad&firstDate=2027-02-11"))
+    mvc.perform(
+            get(
+                "/api/itineraries/calendar?origin=mad&destination=jfk&carrier=ib&maxPrice=500"
+                    + "&firstDate=2027-02-11"))
         .andExpect(status().isOk())
         .andExpect(
             content()
@@ -128,9 +103,9 @@ class PriceCalendarControllerTest {
             new CalendarQuery(
                 new SearchFilters(
                     Optional.of(new Airport("MAD")),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
+                    Optional.of(new Airport("JFK")),
+                    Optional.of(Money.euros("500")),
+                    Optional.of(new Carrier("IB")),
                     Optional.empty()),
                 FIRST));
   }

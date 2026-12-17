@@ -94,7 +94,8 @@ public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPr
                       + publication.read().slot().table()
                       + " WHERE "
                       + where.sql()
-                      + " GROUP BY day")
+                      // By position: a column named day would win over the output alias.
+                      + " GROUP BY 1")
               .params(where.values())
               .query(
                   rs -> {

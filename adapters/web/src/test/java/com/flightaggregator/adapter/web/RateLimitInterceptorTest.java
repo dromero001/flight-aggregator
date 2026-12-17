@@ -51,8 +51,8 @@ class RateLimitInterceptorTest {
     }
 
     @Bean
-    PriceCalendarControllerTest.RecordingCalendar calendar() {
-      return new PriceCalendarControllerTest.RecordingCalendar();
+    RecordingCalendar calendar() {
+      return new RecordingCalendar();
     }
 
     @Bean
