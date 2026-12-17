@@ -19,7 +19,7 @@ import com.flightaggregator.application.port.out.ProviderUnavailableException;
 import com.flightaggregator.application.port.out.Publication;
 import com.flightaggregator.application.port.out.StoreOutcome;
 import com.flightaggregator.application.port.out.StoredPage;
-import com.flightaggregator.application.service.RepriceItineraryService;
+import com.flightaggregator.bootstrap.observability.CountedRepriceItinerary;
 import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
 import com.flightaggregator.domain.Itinerary;
@@ -86,7 +86,24 @@ class RepriceConfigTest {
         context ->
             assertThat(context)
                 .getBean(RepriceItinerary.class)
-                .isInstanceOf(RepriceItineraryService.class));
+                .isInstanceOf(CountedRepriceItinerary.class));
+  }
+
+  @Test
+  void countsEachAnswerUnderItsResult() {
+    route = IntStream.rangeClosed(1, 2).mapToObj(RepriceConfigTest::toBarcelona).toList();
+
+    runner.run(
+        context -> {
+          context.getBean(RepriceItinerary.class).reprice(route.getFirst().id());
+
+          assertThat(
+                  context
+                      .getBean(SimpleMeterRegistry.class)
+                      .counter("reprice.result", "result", "NONE_CONFIRMED")
+                      .count())
+              .isEqualTo(1);
+        });
   }
 
   /**
@@ -102,7 +119,7 @@ class RepriceConfigTest {
           RepriceResult result =
               context.getBean(RepriceItinerary.class).reprice(route.getFirst().id());
 
-          assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+          assertThat(result).isInstanceOf(RepriceResult.Unconfirmable.class);
           assertThat(asked)
               .containsExactlyElementsOf(
                   route.subList(0, 4).stream().map(trip -> trip.legs().getFirst().key()).toList());

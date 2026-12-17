@@ -19,7 +19,13 @@ public sealed interface RepriceResult {
   record Alternative(Itinerary itinerary) implements RepriceResult {}
 
   /** Neither the choice nor any alternative could be confirmed (§6.5). */
-  record Unconfirmable() implements RepriceResult {}
+  record Unconfirmable(Reason reason) implements RepriceResult {
+
+    public enum Reason {
+      NO_TRIP_THAT_DAY,
+      NONE_CONFIRMED
+    }
+  }
 
   /** No itinerary with that id in the active generation. */
   record NotFound() implements RepriceResult {}

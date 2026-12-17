@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.flightaggregator.application.port.in.RepriceResult;
+import com.flightaggregator.application.port.in.RepriceResult.Unconfirmable;
 import com.flightaggregator.application.port.in.RepriceSettings;
 import com.flightaggregator.application.port.out.Clock;
 import com.flightaggregator.application.port.out.FailureReason;
@@ -314,7 +315,8 @@ class RepriceItineraryServiceTest {
 
     RepriceResult result = service().reprice(choice.id());
 
-    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(result)
+        .isEqualTo(new RepriceResult.Unconfirmable(Unconfirmable.Reason.NO_TRIP_THAT_DAY));
     assertThat(repository.updated()).isEmpty();
   }
 
@@ -403,7 +405,8 @@ class RepriceItineraryServiceTest {
 
     RepriceResult result = service().reprice(choice.id());
 
-    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(result)
+        .isEqualTo(new RepriceResult.Unconfirmable(Unconfirmable.Reason.NO_TRIP_THAT_DAY));
     assertThat(repository.updated()).isEmpty();
   }
 
@@ -450,7 +453,8 @@ class RepriceItineraryServiceTest {
 
     RepriceResult result = service().reprice(choice.id());
 
-    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(result)
+        .isEqualTo(new RepriceResult.Unconfirmable(Unconfirmable.Reason.NONE_CONFIRMED));
     assertThat(repository.updated()).isEmpty();
     assertThat(asked)
         .hasSize(4 * Provider.values().length)
@@ -514,7 +518,8 @@ class RepriceItineraryServiceTest {
 
     RepriceResult result = service().reprice(route.getFirst().id());
 
-    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(result)
+        .isEqualTo(new RepriceResult.Unconfirmable(Unconfirmable.Reason.NONE_CONFIRMED));
     assertThat(asked)
         .extracting(Quote::flight)
         .containsExactlyInAnyOrderElementsOf(

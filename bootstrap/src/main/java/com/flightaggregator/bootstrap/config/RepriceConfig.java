@@ -9,6 +9,7 @@ import com.flightaggregator.application.port.out.ItineraryRepository;
 import com.flightaggregator.application.port.out.OfferStore;
 import com.flightaggregator.application.service.RepriceItineraryService;
 import com.flightaggregator.bootstrap.observability.CountedItineraryRepository;
+import com.flightaggregator.bootstrap.observability.CountedRepriceItinerary;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -38,13 +39,15 @@ class RepriceConfig {
       Clock clock,
       MeterRegistry meters,
       ThreadFactory contextThreads) {
-    return new RepriceItineraryService(
-        reader,
-        offers,
-        providers,
-        new CountedItineraryRepository(itineraries, meters),
-        clock,
-        SETTINGS,
-        contextThreads);
+    return new CountedRepriceItinerary(
+        new RepriceItineraryService(
+            reader,
+            offers,
+            providers,
+            new CountedItineraryRepository(itineraries, meters),
+            clock,
+            SETTINGS,
+            contextThreads),
+        meters);
   }
 }

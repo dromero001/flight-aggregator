@@ -91,7 +91,7 @@ public final class RepriceController {
       case RepriceResult.PriceChanged(var itinerary, var previousPrice) ->
           RepriceResponse.priceChanged(itinerary, previousPrice);
       case RepriceResult.Alternative(var itinerary) -> RepriceResponse.alternative(itinerary);
-      case RepriceResult.Unconfirmable() ->
+      case RepriceResult.Unconfirmable(var _) ->
           throw new RetryLaterException(
               HttpStatus.SERVICE_UNAVAILABLE, UNCONFIRMABLE, RETRY_UNCONFIRMABLE);
       case RepriceResult.NotFound() -> throw new ItineraryNotFoundException();

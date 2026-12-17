@@ -2,6 +2,7 @@ package com.flightaggregator.application.service;
 
 import com.flightaggregator.application.port.in.RepriceItinerary;
 import com.flightaggregator.application.port.in.RepriceResult;
+import com.flightaggregator.application.port.in.RepriceResult.Unconfirmable;
 import com.flightaggregator.application.port.in.RepriceSettings;
 import com.flightaggregator.application.port.in.SearchCriteria;
 import com.flightaggregator.application.port.in.SearchFilters;
@@ -93,8 +94,12 @@ public final class RepriceItineraryService implements RepriceItinerary {
           ? new RepriceResult.Confirmed(requoted)
           : new RepriceResult.PriceChanged(requoted, choice.price());
     }
+    List<Itinerary> candidates = alternativesTo(choice, startedAt);
+    if (candidates.isEmpty()) {
+      return new RepriceResult.Unconfirmable(Unconfirmable.Reason.NO_TRIP_THAT_DAY);
+    }
     Optional<Itinerary> alternative =
-        alternativesTo(choice, startedAt).stream()
+        candidates.stream()
             .map(itinerary -> confirm(itinerary, startedAt))
             .flatMap(Optional::stream)
             .findFirst();
@@ -102,7 +107,7 @@ public final class RepriceItineraryService implements RepriceItinerary {
       repository.updateInPlace(alternative.get());
       return new RepriceResult.Alternative(alternative.get());
     }
-    return new RepriceResult.Unconfirmable();
+    return new RepriceResult.Unconfirmable(Unconfirmable.Reason.NONE_CONFIRMED);
   }
 
   /**
