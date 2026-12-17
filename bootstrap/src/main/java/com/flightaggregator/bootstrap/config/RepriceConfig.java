@@ -18,8 +18,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * The re-price use case (§6.3, §6.5), over the three providers and the stores; what becomes of each
- * of its updates in place is counted (§6.10).
+ * The re-price use case (§6.3, §6.5), over the three providers and the stores; each of its answers,
+ * and what becomes of each of its updates in place, is counted (§6.10).
  */
 @Configuration(proxyBeanMethods = false)
 class RepriceConfig {

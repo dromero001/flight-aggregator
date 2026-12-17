@@ -31,23 +31,25 @@ class CountedRepriceItineraryTest {
 
   private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
 
-  @Test
-  void countsEachUnconfirmableRepriceUnderItsReason() {
-    RepriceResult noTrip = new RepriceResult.Unconfirmable(Reason.NO_TRIP_THAT_DAY);
-    RepriceItinerary counted = new CountedRepriceItinerary(id -> noTrip, meters);
-
-    assertThat(counted.reprice(CHOICE)).isEqualTo(noTrip);
-    assertThat(meters.counter("reprice.result", "result", "NO_TRIP_THAT_DAY").count()).isEqualTo(1);
-  }
-
   @ParameterizedTest
   @MethodSource("answers")
-  void countsEveryOtherAnswerUnderItsName(RepriceResult answer, String result) {
+  void passesEachAnswerOnAndCountsItUnderItsResult(RepriceResult answer, String result) {
     RepriceItinerary counted = new CountedRepriceItinerary(id -> answer, meters);
 
-    counted.reprice(CHOICE);
+    assertThat(counted.reprice(CHOICE)).isEqualTo(answer);
+    assertThat(count(result)).isEqualTo(1);
+  }
 
-    assertThat(meters.counter("reprice.result", "result", result).count()).isEqualTo(1);
+  @Test
+  void countsEveryResultFromZeroBeforeAnyReprice() {
+    new CountedRepriceItinerary(id -> new RepriceResult.NotFound(), meters);
+
+    assertThat(answers().map(arguments -> (String) arguments.get()[1]))
+        .allSatisfy(result -> assertThat(count(result)).isZero());
+  }
+
+  private double count(String result) {
+    return meters.get("reprice.result").tag("result", result).counter().count();
   }
 
   static Stream<Arguments> answers() {
@@ -68,6 +70,7 @@ class CountedRepriceItineraryTest {
         arguments(new RepriceResult.Confirmed(trip), "CONFIRMED"),
         arguments(new RepriceResult.PriceChanged(trip, Money.euros("90.00")), "PRICE_CHANGED"),
         arguments(new RepriceResult.Alternative(trip), "ALTERNATIVE"),
+        arguments(new RepriceResult.Unconfirmable(Reason.NO_TRIP_THAT_DAY), "NO_TRIP_THAT_DAY"),
         arguments(new RepriceResult.Unconfirmable(Reason.NONE_CONFIRMED), "NONE_CONFIRMED"),
         arguments(new RepriceResult.NotFound(), "NOT_FOUND"));
   }
