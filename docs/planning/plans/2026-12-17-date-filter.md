@@ -48,5 +48,10 @@
 - Spec §4.1 and §4.3 name the horizon's values and how they relate in one place: 90 days in the mocks and the dashboard, partitions 97 days ahead, the alert below 94 (Task 1's code review, M3).
 - The user manual's text, screenshots and PDF redone with its scripts.
 
+### Task 6 — The re-price alternative on the same day (the user's decision of 2026-12-17)
+- When re-price cannot confirm the chosen itinerary, the alternative it offers leaves on the same local day as the chosen one (the search's `departureDate` condition on the route); with none confirmable that day, the answer is the usual `Unconfirmable` (503).
+- Tests first in `RepriceItineraryServiceTest`, with the in-memory reader filtering by the departure's local day.
+- Docs: spec §6.5, `SOLUTION.md`, `search-api.md`, the user manual's alternative (its text, and its screenshot taken again with `capture-alternative.cjs`).
+
 ## Delivery
 One pull request, its review verdicts in a comment, merged with a merge commit once CI is green; then the tag `v1.3.0`. Evidence: [progress 2026-12-17](../progress/2026-12-17-date-filter.md).

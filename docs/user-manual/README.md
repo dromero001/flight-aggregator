@@ -32,7 +32,7 @@ This manual shows how to use the Flight Aggregator: how a customer searches flig
 | Prometheus | `http://localhost:9090` | Its alerts page and query screen |
 | Mock providers | `http://localhost:8081` | Alpha, Beta and Gamma |
 
-The screenshots in this manual come from a stack running `v1.3.0`, except those of a provider outage, of the alternative answer and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
+The screenshots in this manual come from a stack running `v1.3.0`, except those of a provider outage and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
 
 ## 1. Customer: searching flights
 
@@ -140,7 +140,7 @@ While the price is checked, the card says "Checking the price…". Then it shows
 |---|---|
 | "Price confirmed: €403.60" | The providers confirm the price the card showed. |
 | "Price changed: was €368.59, now €396.93" | The price has changed since the search. The card's price on the right shows the new one. |
-| "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight. |
+| "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route, leaving the same day. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight (a connection after midnight, for example). If no other flight that day can be confirmed, you get the next answer instead. |
 | "We can't confirm the price right now. Please try again in a few minutes." | No provider could confirm this flight or an alternative. |
 | "This flight is no longer available. Search again for current flights." | The flight is no longer on sale. |
 
@@ -152,9 +152,9 @@ While the price is checked, the card says "Checking the price…". Then it shows
 
 *A changed price: the card's price shows the new amount.*
 
-![An opened card from Madrid to New York with two stops whose price could not be confirmed: the notice "We couldn't confirm this flight. This is the best alternative we found.", the alternative's leg under "Alternative legs" with its date, Wed 2 Dec, and "Price confirmed: €456.58" with a Select button](images/reprice-alternative.png)
+![An opened card from Madrid to New York, leaving Thu 17 Dec at 18:30 with two stops, whose price could not be confirmed: the notice "We couldn't confirm this flight. This is the best alternative we found.", the alternative's three legs under "Alternative legs", the first leaving the same day at 15:50 and the next two on Fri 18 Dec with that date shown, and "Price confirmed: €799.41" with a Select button](images/reprice-alternative.png)
 
-*An alternative: one provider was made to fail on purpose. The alternative leaves on another day, so its leg shows the date; the card's own price stays as it was.*
+*An alternative: one provider was made to fail on purpose. The alternative leaves the same day as the chosen flight; its connections the next day show their date, and the card's own price stays as it was.*
 
 ![An opened card with the message "We can't confirm the price right now. Please try again in a few minutes."](images/reprice-unavailable.png)
 

@@ -224,6 +224,17 @@ Test first wherever behaviour changed:
 - **Functional: APPROVED, on the condition that the user decides the highlighted day before the merge.** If the user turns it down, `PriceStrip`, its two tests, `dashboard.md`, the manual's text, `search-date.png` with its alt text and the PDF change, and that change is re-reviewed before the merge.
 - **Gates after the two small changes:** `./gradlew build` 1,183 and `npm run verify` 204 green.
 
+## Task 6 — the re-price alternative on the same day
+
+The user's answer to the first open question ("the alternative only on the same day"), built after the end-of-plan re-review.
+
+### Evidence (red → green)
+
+1. **The alternative leaves on the chosen day.** `RepriceItineraryServiceTest.offersOnlyAnAlternativeLeavingOnTheChosenDay`: Beta down, a cheaper confirmable trip the next day and a dearer one the same day. Red: the next day's trip was offered (`expected: Alternative[… flightNumber=11 …]`, got flight 40). Green: `RepriceItineraryService.alternativesTo` searches the route with `departureDate` set to the choice's local departure day (`sameRouteAndDay`); the in-memory reader filters by the departure's local day instead of refusing a date. `aDepartedChoiceGoesToTheAlternative` now has its alternative later the same day, as the rule requires.
+2. **Nothing confirmable that day: the usual answer.** `confirmsNothingWhenOnlyAnotherDayHasAConfirmableTrip`: `Unconfirmable`, nothing stored. It passed with step 1's code, so both tests were checked by mutation (the route searched without a day): both red; restored green.
+- **Docs:** spec §6.5, `SOLUTION.md` §5, `search-api.md` and the user manual say the alternative leaves on the same local day; the manual's alternative screenshot taken again on the rebuilt app (`capture-alternative.cjs`: an alternative leaving the same day at 15:50, its connections the next day shown with their date), its alt text, caption and the screenshots' provenance line updated, the PDF rebuilt.
+- **Gates:** `./gradlew build` 1,185 tests green.
+
 ### No comments in the code (the user's rule, 2026-12-17)
 
 The user asked for no comments in the code: one that seems necessary means the code is not clean enough ([session 11](../../ai/sessions/11-date-filter.md)). Every comment this change had added was removed: all of them from the files it created, and the added ones from the files it modified, keeping the existing comments it only corrected (such as 37 → 97 days). Where a comment had explained something, the code now says it: `FilterConditions.earliestStartAnywhere` and `latestEndAnywhere` name the day's bounds at the widest offsets, and `FilterBar`'s `daysSold` names the picker's range. `npm run verify` (202 tests) and `./gradlew build` (1,183 tests) green. One run of the build failed `ProviderHttpTest.timesOutAStalledBody` in `adapters:providers`, which this change does not touch (an `InputStream` read on a stalled body under load); it passed three reruns and the next full build: a flaky test of its own, for the end-of-plan review.

@@ -110,16 +110,17 @@ public final class RepriceItineraryService implements RepriceItinerary {
    * first, the choice left out.
    */
   private List<Itinerary> alternativesTo(Itinerary choice, Instant startedAt) {
-    SearchCriteria sameRoute =
+    SearchCriteria sameRouteAndDay =
         new SearchCriteria(
             new SearchFilters(
                 Optional.of(choice.origin()),
                 Optional.of(choice.destination()),
                 Optional.empty(),
                 Optional.empty()),
+            Optional.of(choice.departure().toLocalDate()),
             SortOrder.PRICE);
     return reader
-        .page(sameRoute, Optional.empty(), settings.maxAlternatives() + 1, startedAt)
+        .page(sameRouteAndDay, Optional.empty(), settings.maxAlternatives() + 1, startedAt)
         .itineraries()
         .stream()
         .filter(itinerary -> !itinerary.id().equals(choice.id()))

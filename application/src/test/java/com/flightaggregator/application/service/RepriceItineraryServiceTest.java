@@ -354,10 +354,47 @@ class RepriceItineraryServiceTest {
    * lists it; the route's next itinerary is offered instead.
    */
   @Test
+  void offersOnlyAnAlternativeLeavingOnTheChosenDay() {
+    Itinerary choice = trip(MAD_LHR, LHR_BCN);
+    Leg nextDay = leg(GAMMA, 40, "MAD", "BCN", "2026-11-26T09:15:00Z", Legs.QUOTED_AT);
+    Itinerary cheaperTheNextDay = trip(pricedAt(nextDay, "120.00"));
+    Itinerary sameDay = toBarcelona(GAMMA, 11, "180.00");
+    reader.with(choice, cheaperTheNextDay, sameDay);
+    down(BETA);
+    sells(offer(MAD_LHR, ALPHA, "100.00"));
+    sells(offer(nextDay, GAMMA, "120.00"));
+    Leg confirmed = offer(sameDay.legs().getFirst(), GAMMA, "180.00");
+    sells(confirmed);
+
+    RepriceResult result = service().reprice(choice.id());
+
+    assertThat(result).isEqualTo(new RepriceResult.Alternative(trip(confirmed)));
+    assertThat(asked).doesNotContain(new Quote(GAMMA, nextDay.key()));
+  }
+
+  @Test
+  void confirmsNothingWhenOnlyAnotherDayHasAConfirmableTrip() {
+    Itinerary choice = trip(MAD_LHR, LHR_BCN);
+    Leg nextDay = leg(GAMMA, 40, "MAD", "BCN", "2026-11-26T09:15:00Z", Legs.QUOTED_AT);
+    reader.with(choice, trip(pricedAt(nextDay, "120.00")));
+    down(BETA);
+    sells(offer(MAD_LHR, ALPHA, "100.00"));
+    sells(offer(nextDay, GAMMA, "120.00"));
+
+    RepriceResult result = service().reprice(choice.id());
+
+    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(repository.updated()).isEmpty();
+  }
+
+  @Test
   void aDepartedChoiceGoesToTheAlternative() {
     Leg departed = leg(ALPHA, 30, "MAD", "BCN", "2026-11-20T07:00:00Z", Legs.QUOTED_AT);
     Itinerary choice = trip(departed);
-    Itinerary next = toBarcelona(GAMMA, 11, "180.00");
+    Itinerary next =
+        trip(
+            pricedAt(
+                leg(GAMMA, 11, "MAD", "BCN", "2026-11-20T12:00:00Z", Legs.QUOTED_AT), "180.00"));
     reader.with(choice, next);
     sells(offer(departed, ALPHA, "100.00"));
     Leg confirmed = offer(next.legs().getFirst(), GAMMA, "180.00");
