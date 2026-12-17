@@ -41,3 +41,8 @@ Plan: [date filter and a 3-month horizon](../plans/2026-12-17-date-filter.md). D
 ### For the user to decide
 
 - **Should the re-price alternative stay on the chosen day?** `RepriceItineraryService` still offers the next cheapest confirmable itinerary of the route on any day, as before the date filter (the user manual shows an alternative leaving on another day). Now that the customer picks the day, the alternative could be limited to the chosen itinerary's local departure day. Raised by the functional reviewer of Task 2; nothing changes until the user decides.
+- **Re-review of fix round 1 (`edd60ff`): functional APPROVED** (code APPROVED on `22da6af`, production code unchanged since). Task 2 is done. Open for the end-of-plan review: code M3 (with Task 5's measurements). Pending for the user: the re-price alternative's day (asked on 2026-12-17).
+
+## Task 3 — the price calendar endpoint
+
+### Evidence (red → green)
