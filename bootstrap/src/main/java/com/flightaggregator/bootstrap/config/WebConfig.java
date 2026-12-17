@@ -1,6 +1,7 @@
 package com.flightaggregator.bootstrap.config;
 
 import com.flightaggregator.adapter.web.AdminController;
+import com.flightaggregator.adapter.web.PriceCalendarController;
 import com.flightaggregator.adapter.web.ProblemDetailSchema;
 import com.flightaggregator.adapter.web.ProblemResponses;
 import com.flightaggregator.adapter.web.RepriceController;
@@ -23,6 +24,7 @@ import org.springframework.context.annotation.Import;
 @Configuration(proxyBeanMethods = false)
 @Import({
   SearchController.class,
+  PriceCalendarController.class,
   RepriceController.class,
   AdminController.class,
   ProblemResponses.class

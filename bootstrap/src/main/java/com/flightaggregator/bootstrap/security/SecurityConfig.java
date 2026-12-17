@@ -50,6 +50,9 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/itineraries/*/reprice")
                     .permitAll()
+                    // The price calendar beside a dated search, public like it (session 11, Q6).
+                    .requestMatchers(HttpMethod.GET, "/api/itineraries/calendar")
+                    .permitAll()
                     // The health status on the API's own port, the additional path of
                     // application.yaml's health group (plan 7, the user's decision of 2026-11-16).
                     .requestMatchers(

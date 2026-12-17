@@ -63,6 +63,20 @@ class RateLimitConfigTest {
         });
   }
 
+  /**
+   * Session 11: the dashboard asks for the calendar beside each dated search, so it has its own
+   * counter at the search's limit instead of halving the searches a person may make.
+   */
+  @Test
+  void admitsSixtyCalendarsAMinuteFromOneAddress() {
+    runner.run(
+        context -> {
+          assertThat(answersTo(context, RateLimitedAction.CALENDAR, 61))
+              .isEqualTo(admittedThenRejected(60));
+          assertThat(windows).containsOnly(Duration.ofMinutes(1));
+        });
+  }
+
   /** The limits are settings, so an operator tunes them without a build (G1, 2026-11-16). */
   @Test
   void readsEachLimitFromTheSettings() {
@@ -93,7 +107,7 @@ class RateLimitConfigTest {
                     .rootCause()
                     .hasMessage(
                         "Every rate-limited action needs a limit; none is set for [SEARCH,"
-                            + " REPRICE]"));
+                            + " REPRICE, CALENDAR]"));
   }
 
   /** A misspelt setting stops startup instead of leaving the limit it meant to change. */

@@ -9,7 +9,6 @@ import com.flightaggregator.adapter.persistence.JdbcOfferStore;
 import com.flightaggregator.application.port.out.AirportCatalogue;
 import com.flightaggregator.application.port.out.IngestionLock;
 import com.flightaggregator.application.port.out.IngestionStatusStore;
-import com.flightaggregator.application.port.out.ItineraryReader;
 import com.flightaggregator.application.port.out.ItineraryRepository;
 import com.flightaggregator.application.port.out.OfferStore;
 import com.flightaggregator.application.port.out.StoreTransactions;
@@ -53,8 +52,11 @@ class PersistenceConfig {
         transactions, json.tokenStreamFactory(), PARTITION_DAYS_AHEAD);
   }
 
+  /**
+   * The search's reader, and the price calendar's (session 11): one class reads the active slot.
+   */
   @Bean
-  ItineraryReader itineraryReader(DataSourceTransactionManager transactions, JsonMapper json) {
+  JdbcItineraryReader itineraryReader(DataSourceTransactionManager transactions, JsonMapper json) {
     return new JdbcItineraryReader(transactions, json.tokenStreamFactory());
   }
 

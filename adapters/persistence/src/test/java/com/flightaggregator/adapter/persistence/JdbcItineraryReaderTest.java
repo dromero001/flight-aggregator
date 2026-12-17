@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -277,6 +278,53 @@ class JdbcItineraryReaderTest {
     assertThat(partitionsScannedBy(query))
         .containsExactlyInAnyOrder(
             "itinerary_b_20261124", "itinerary_b_20261125", "itinerary_b_20261126");
+  }
+
+  /**
+   * Session 11, Q6: the lowest price of each local departure day in the range, for the trips not
+   * yet departed; a day with none is absent.
+   */
+  @Test
+  void readsTheLowestPriceOfEachLocalDepartureDay() {
+    Itinerary departed = trip(leg("IB", 1, "MAD", "LHR", "2026-11-20T08:00:00+01:00", 120, "10"));
+    Itinerary dearer = trip(leg("IB", 2, "MAD", "LHR", "2026-11-21T07:00:00+01:00", 120, "100"));
+    Itinerary cheapest = trip(leg("IB", 3, "MAD", "LHR", "2026-11-21T09:00:00+01:00", 120, "80"));
+    // 04:30 on the 23rd in UTC, still the 22nd in New York.
+    Itinerary lateFromNewYork =
+        trip(leg("AA", 4, "JFK", "MAD", "2026-11-22T23:30:00-05:00", 420, "300"));
+    Itinerary afterTheRange =
+        trip(leg("IB", 5, "MAD", "LHR", "2026-11-24T07:00:00+01:00", 120, "50"));
+    publish(departed, dearer, cheapest, lateFromNewYork, afterTheRange);
+
+    assertThat(
+            reader.lowestPrices(
+                SearchFilters.NONE, LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 23), NOW))
+        .isEqualTo(
+            Map.of(
+                LocalDate.of(2026, 11, 21), Money.euros("84.00"),
+                LocalDate.of(2026, 11, 22), Money.euros("315.00")));
+  }
+
+  /** The calendar reads the rows the search's filters select. */
+  @Test
+  void appliesTheSearchsFiltersToEachDay() {
+    Itinerary fromMadrid =
+        trip(leg("IB", 1, "MAD", "LHR", "2026-11-21T07:00:00+01:00", 120, "100"));
+    Itinerary fromBarcelona =
+        trip(leg("VY", 2, "BCN", "LHR", "2026-11-21T07:00:00+01:00", 120, "50"));
+    publish(fromMadrid, fromBarcelona);
+    SearchFilters fromMad =
+        new SearchFilters(
+            Optional.of(new Airport("MAD")),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
+
+    assertThat(
+            reader.lowestPrices(
+                fromMad, LocalDate.of(2026, 11, 21), LocalDate.of(2026, 11, 21), NOW))
+        .isEqualTo(Map.of(LocalDate.of(2026, 11, 21), Money.euros("105.00")));
   }
 
   /** By price, departing on {@code day} with no other filter. */

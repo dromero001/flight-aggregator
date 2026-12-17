@@ -16,6 +16,10 @@ import java.util.stream.Stream;
  */
 final class FilterConditions {
 
+  /** A departure's day in its origin's local time: its instant plus the offset stored beside it. */
+  static final String LOCAL_DEPARTURE_DAY =
+      "CAST(departure AT TIME ZONE 'UTC' + departure_offset * INTERVAL '1 second' AS date)";
+
   private FilterConditions() {}
 
   static List<Condition> of(SearchFilters filters, Instant now) {
@@ -27,24 +31,23 @@ final class FilterConditions {
                 .map(destination -> new Condition("destination = ?", destination.code())),
             filters.maxPrice().map(maxPrice -> new Condition("price <= ?", maxPrice.amount())),
             filters.carrier().map(carrier -> new Condition("single_carrier = ?", carrier.code())),
-            filters.departureDate().map(FilterConditions::departingOn))
+            filters.departureDate().map(day -> departingBetween(day, day)))
         .flatMap(Optional::stream)
         .toList();
   }
 
   /**
-   * The trips leaving on a day in their origin's local time: the departure's instant plus its
-   * stored offset falls on that day (session 11, Q1). The instant is first bounded to the day at
-   * the widest offsets there are, so PostgreSQL reads only the three day partitions around it
-   * (§4.3), not the whole horizon.
+   * The trips leaving from {@code first} to {@code last}, both included, in their origin's local
+   * time (session 11, Q1 and Q6). The instant is first bounded to those days at the widest offsets
+   * there are, so PostgreSQL reads only the day partitions around them (§4.3), not the whole
+   * horizon.
    */
-  private static Condition departingOn(LocalDate day) {
+  static Condition departingBetween(LocalDate first, LocalDate last) {
     return new Condition(
-        "departure >= ? AND departure < ?"
-            + " AND CAST(departure AT TIME ZONE 'UTC' + departure_offset * INTERVAL '1 second'"
-            + " AS date) = ?",
-        ProviderTime.instantParameter(day.atStartOfDay().toInstant(ZoneOffset.MAX)),
-        ProviderTime.instantParameter(day.plusDays(1).atStartOfDay().toInstant(ZoneOffset.MIN)),
-        day);
+        "departure >= ? AND departure < ? AND " + LOCAL_DEPARTURE_DAY + " BETWEEN ? AND ?",
+        ProviderTime.instantParameter(first.atStartOfDay().toInstant(ZoneOffset.MAX)),
+        ProviderTime.instantParameter(last.plusDays(1).atStartOfDay().toInstant(ZoneOffset.MIN)),
+        first,
+        last);
   }
 }

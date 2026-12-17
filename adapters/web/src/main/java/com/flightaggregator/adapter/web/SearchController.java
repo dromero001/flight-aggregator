@@ -57,29 +57,29 @@ public final class SearchController {
   SearchResponse search(
       @Parameter(
               description = "The airport the trip departs from: a three-letter code, in any case",
-              schema = @Schema(pattern = SearchParameters.AIRPORT))
+              schema = @Schema(pattern = FilterParameters.AIRPORT))
           @RequestParam(name = "origin", required = false)
           String origin,
       @Parameter(
               description = "The airport the trip arrives at: a three-letter code, in any case",
-              schema = @Schema(pattern = SearchParameters.AIRPORT))
+              schema = @Schema(pattern = FilterParameters.AIRPORT))
           @RequestParam(name = "destination", required = false)
           String destination,
       @Parameter(
               description = "The highest final price in euros, inclusive, above 0",
-              schema = @Schema(pattern = SearchParameters.AMOUNT))
+              schema = @Schema(pattern = FilterParameters.AMOUNT))
           @RequestParam(name = "maxPrice", required = false)
           String maxPrice,
       @Parameter(
               description =
                   "The airline that operates every leg: a two-character code, in any case",
-              schema = @Schema(pattern = SearchParameters.CARRIER))
+              schema = @Schema(pattern = FilterParameters.CARRIER))
           @RequestParam(name = "carrier", required = false)
           String carrier,
       @Parameter(
               description =
                   "The day the trip departs, in its origin airport's local time: an ISO date",
-              schema = @Schema(type = "string", format = "date", pattern = SearchParameters.DATE))
+              schema = @Schema(type = "string", format = "date", pattern = FilterParameters.DATE))
           @RequestParam(name = "departureDate", required = false)
           String departureDate,
       @Parameter(

@@ -63,7 +63,7 @@ class KeysetQueryTest {
             "SELECT legs FROM itinerary_b WHERE departure > ? AND origin = ? AND destination = ?"
                 + " AND price <= ? AND single_carrier = ?"
                 + " AND departure >= ? AND departure < ? AND CAST(departure AT TIME ZONE 'UTC'"
-                + " + departure_offset * INTERVAL '1 second' AS date) = ? AND ("
+                + " + departure_offset * INTERVAL '1 second' AS date) BETWEEN ? AND ? AND ("
                 + key
                 + ", id) > (?, ?) ORDER BY "
                 + key
@@ -77,6 +77,7 @@ class KeysetQueryTest {
             "IB",
             OffsetDateTime.parse("2026-11-24T06:00:00Z"),
             OffsetDateTime.parse("2026-11-26T18:00:00Z"),
+            LocalDate.of(2026, 11, 25),
             LocalDate.of(2026, 11, 25),
             seekValue,
             ID,

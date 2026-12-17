@@ -1,7 +1,5 @@
 package com.flightaggregator.adapter.persistence;
 
-import static java.util.stream.Collectors.joining;
-
 import com.flightaggregator.application.port.in.SearchCriteria;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
@@ -24,30 +22,28 @@ record KeysetQuery(String sql, List<Object> parameters) {
   static KeysetQuery of(
       Slot slot, SearchCriteria criteria, Optional<SeekPosition> after, int limit, Instant now) {
     SortKey key = SortKey.of(criteria.sort());
-    List<Condition> conditions =
-        Stream.concat(
-                FilterConditions.of(criteria.filters(), now).stream(),
-                after
-                    .map(
-                        position ->
-                            new Condition(
-                                "(" + key.column() + ", id) > (?, ?)",
-                                key.value().apply(position),
-                                position.id().value()))
-                    .stream())
-            .toList();
+    Condition conditions =
+        Condition.all(
+            Stream.concat(
+                    FilterConditions.of(criteria.filters(), now).stream(),
+                    after
+                        .map(
+                            position ->
+                                new Condition(
+                                    "(" + key.column() + ", id) > (?, ?)",
+                                    key.value().apply(position),
+                                    position.id().value()))
+                        .stream())
+                .toList());
     return new KeysetQuery(
         "SELECT legs FROM "
             + slot.table()
             + " WHERE "
-            + conditions.stream().map(Condition::sql).collect(joining(" AND "))
+            + conditions.sql()
             + " ORDER BY "
             + key.column()
             + ", id LIMIT ?",
-        Stream.concat(
-                conditions.stream().flatMap(condition -> condition.values().stream()),
-                Stream.of(limit))
-            .toList());
+        Stream.concat(conditions.values().stream(), Stream.of(limit)).toList());
   }
 
   /** A sort order's column, and its value at a seek position as the column's parameter. */

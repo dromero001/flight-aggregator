@@ -261,6 +261,134 @@
         ]
       }
     },
+    "/api/itineraries/calendar" : {
+      "get" : {
+        "operationId" : "calendar",
+        "parameters" : [
+          {
+            "description" : "The airport the trip departs from: a three-letter code, in any case",
+            "in" : "query",
+            "name" : "origin",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "pattern" : "^[A-Za-z]{3}$"
+            }
+          },
+          {
+            "description" : "The airport the trip arrives at: a three-letter code, in any case",
+            "in" : "query",
+            "name" : "destination",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "pattern" : "^[A-Za-z]{3}$"
+            }
+          },
+          {
+            "description" : "The highest final price in euros, inclusive, above 0",
+            "in" : "query",
+            "name" : "maxPrice",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "pattern" : "^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$"
+            }
+          },
+          {
+            "description" : "The airline that operates every leg: a two-character code, in any case",
+            "in" : "query",
+            "name" : "carrier",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "pattern" : "^[A-Za-z0-9]{2}$"
+            }
+          },
+          {
+            "description" : "The first of the seven days, in the origin airport's local time: an ISO date",
+            "in" : "query",
+            "name" : "firstDate",
+            "required" : true,
+            "schema" : {
+              "type" : "string",
+              "format" : "date",
+              "pattern" : "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DayPriceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Seven days from firstDate, in order"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter is not valid or firstDate is missing; the detail names it"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many calendar requests from this address; try again after Retry-After",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "How many seconds to wait before asking again",
+                "required" : true,
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The calendar took too long to read; try again after Retry-After",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "How many seconds to wait before asking again",
+                "required" : true,
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "tags" : [
+          "price-calendar-controller"
+        ]
+      }
+    },
     "/api/itineraries/{id}/reprice" : {
       "post" : {
         "operationId" : "reprice",
@@ -359,6 +487,22 @@
   },
   "components" : {
     "schemas" : {
+      "DayPriceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lowestPrice" : {
+            "$ref" : "#/components/schemas/Price",
+            "description" : "The day's lowest price; absent when no itinerary leaves that day"
+          }
+        },
+        "required" : [
+          "date"
+        ]
+      },
       "ItineraryResponse" : {
         "type" : "object",
         "properties" : {

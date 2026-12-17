@@ -56,6 +56,7 @@ public final class RateLimitResponses implements OperationCustomizer {
     return switch (action) {
       case SEARCH -> "searches";
       case REPRICE -> "re-prices";
+      case CALENDAR -> "calendar requests";
     };
   }
 }
