@@ -398,9 +398,9 @@ class GrafanaProvisioningTest {
     return panel
         .at("/fieldConfig/overrides")
         .valueStream()
-        .filter(override -> override.at("/matcher/id").asString("").equals("byFrameRefID"))
-        .filter(override -> override.at("/matcher/options").asString("").equals(refId))
-        .flatMap(override -> override.path("properties").valueStream())
+        .filter(rule -> rule.at("/matcher/id").asString("").equals("byFrameRefID"))
+        .filter(rule -> rule.at("/matcher/options").asString("").equals(refId))
+        .flatMap(rule -> rule.path("properties").valueStream())
         .filter(candidate -> candidate.path("id").asString("").equals(property))
         .map(candidate -> candidate.path("value"))
         .findFirst();

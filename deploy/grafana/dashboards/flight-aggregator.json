@@ -207,7 +207,7 @@
       "id": 7,
       "type": "stat",
       "title": "Partitions",
-      "description": "Days of daily partitions created ahead and rows in the DEFAULT partition, max over the instances (spec 4.3). Red as their alerts fire: below 34 days, above 0 rows. Unknown when no instance holds a number (NaN until an instance's first run, or no instance scraped): red, since PartitionHorizonShort counts it as short and fires on it after 15 minutes; orange for the rows, whose unknown is that same alert's.",
+      "description": "Days of daily partitions created ahead and rows in the DEFAULT partition, max over the instances (spec 4.3). Red as their alerts fire: days ahead below PartitionHorizonShort's threshold, rows above 0. Unknown when no instance holds a number (NaN until an instance's first run, or no instance scraped): red, since PartitionHorizonShort counts it as short and fires on it after 15 minutes; orange for the rows, whose unknown is that same alert's.",
       "gridPos": { "x": 16, "y": 16, "w": 8, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "options": {

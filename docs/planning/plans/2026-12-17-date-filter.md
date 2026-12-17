@@ -21,7 +21,7 @@
 ### Task 1 — A 90-day horizon at about one million itineraries
 - `GeneratorConfig.defaults()`: `windowDays` 90; density lowered (`operatingProbability`, and the daily flights per route if needed) until `DatasetCoverageTest` finds 1M ± 5% again, with its other checks (single-airline share, every case of §4, generation under 5 s) still green.
 - Partitions ahead: `PersistenceConfig.PARTITION_DAYS_AHEAD` 37 → 97 (90 + the 7 spare days of §4.3).
-- Alert `PartitionsRunningOut`: `< 34` → `< 94`, with its promtool test.
+- Alert `PartitionHorizonShort`: `< 34` → `< 94`, with its promtool test.
 - Tests first: a leg departs on the window's 90th day; the end-to-end run keeps partitions to 97 days ahead; the rule fires at 93 and not at 94.
 
 ### Task 2 — The `departureDate` filter in the API
@@ -44,7 +44,8 @@
 
 ### Task 5 — Documentation, measurements and the manual
 - Spec §2 (date filter out of the non-goals), §4, §4.1, §4.3, §6.8; the `brief-scope` skill; `SOLUTION.md` (the filters, §7 assumptions, the 30-day figures); `docs/architecture/search-api.md`, `dashboard.md`.
-- A run on compose: the itinerary count, the run time, and the date and calendar queries' latency, recorded in the progress report.
+- A run on compose: the itinerary count, the run time, and the date and calendar queries' latency, recorded in the progress report. The search without a date is measured again too, since each slot now has about 98 day partitions instead of about 38: the 24 page combinations of plan 5 Task 13 (`EXPLAIN (ANALYZE, BUFFERS)`, first and fiftieth page, each sort order, no filter, an origin, a route, a carrier) and the origin-only and destination-only cases, compared with the recorded figures (Task 1's code review, I2).
+- Spec §4.1 and §4.3 name the horizon's values and how they relate in one place: 90 days in the mocks and the dashboard, partitions 97 days ahead, the alert below 94 (Task 1's code review, M3).
 - The user manual's text, screenshots and PDF redone with its scripts.
 
 ## Delivery
