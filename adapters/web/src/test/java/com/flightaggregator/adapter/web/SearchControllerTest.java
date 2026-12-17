@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.flightaggregator.application.port.in.InventoryUnavailableException;
 import com.flightaggregator.application.port.in.PageCursor;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SearchQuery;
 import com.flightaggregator.application.port.in.SortOrder;
@@ -74,15 +75,7 @@ class SearchControllerTest {
     assertThat(search.queries())
         .containsExactly(
             new SearchQuery(
-                new SearchCriteria(
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    SortOrder.PRICE),
-                20,
-                Optional.empty()));
+                new SearchCriteria(SearchFilters.NONE, SortOrder.PRICE), 20, Optional.empty()));
   }
 
   /** Session 11, Q1: the departure day is passed on as a date. */
@@ -92,7 +85,7 @@ class SearchControllerTest {
 
     assertThat(search.queries())
         .singleElement()
-        .extracting(query -> query.criteria().departureDate())
+        .extracting(query -> query.criteria().filters().departureDate())
         .isEqualTo(Optional.of(LocalDate.of(2027, 2, 14)));
   }
 

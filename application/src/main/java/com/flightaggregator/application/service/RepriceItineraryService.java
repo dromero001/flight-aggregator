@@ -4,6 +4,7 @@ import com.flightaggregator.application.port.in.RepriceItinerary;
 import com.flightaggregator.application.port.in.RepriceResult;
 import com.flightaggregator.application.port.in.RepriceSettings;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.application.port.out.Clock;
 import com.flightaggregator.application.port.out.FlightProvider;
@@ -111,11 +112,12 @@ public final class RepriceItineraryService implements RepriceItinerary {
   private List<Itinerary> alternativesTo(Itinerary choice, Instant startedAt) {
     SearchCriteria sameRoute =
         new SearchCriteria(
-            Optional.of(choice.origin()),
-            Optional.of(choice.destination()),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
+            new SearchFilters(
+                Optional.of(choice.origin()),
+                Optional.of(choice.destination()),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()),
             SortOrder.PRICE);
     return reader
         .page(sameRoute, Optional.empty(), settings.maxAlternatives() + 1, startedAt)

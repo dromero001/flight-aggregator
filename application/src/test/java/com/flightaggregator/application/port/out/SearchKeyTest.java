@@ -3,6 +3,7 @@ package com.flightaggregator.application.port.out;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
@@ -17,11 +18,12 @@ class SearchKeyTest {
   void namesTheGenerationTheSortEachFilterAndTheLimit() {
     SearchCriteria criteria =
         new SearchCriteria(
-            Optional.of(new Airport("MAD")),
-            Optional.of(new Airport("LHR")),
-            Optional.of(Money.euros("150")),
-            Optional.of(new Carrier("IB")),
-            Optional.of(LocalDate.of(2027, 2, 14)),
+            new SearchFilters(
+                Optional.of(new Airport("MAD")),
+                Optional.of(new Airport("LHR")),
+                Optional.of(Money.euros("150")),
+                Optional.of(new Carrier("IB")),
+                Optional.of(LocalDate.of(2027, 2, 14))),
             SortOrder.DURATION);
 
     assertThat(new SearchKey(7, criteria, 20).value())
@@ -30,14 +32,7 @@ class SearchKeyTest {
 
   @Test
   void writesEachAbsentFilterAsADash() {
-    SearchCriteria criteria =
-        new SearchCriteria(
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            SortOrder.PRICE);
+    SearchCriteria criteria = new SearchCriteria(SearchFilters.NONE, SortOrder.PRICE);
 
     assertThat(new SearchKey(0, criteria, 100).value()).isEqualTo("search:0:PRICE:-:-:-:-:-:100");
   }

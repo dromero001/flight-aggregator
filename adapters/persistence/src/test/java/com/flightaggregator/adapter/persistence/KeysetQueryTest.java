@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Airport;
@@ -45,11 +46,12 @@ class KeysetQueryTest {
   void buildsTheQueryOfEachSortWithEveryFilter(SortOrder sort, String key, Object seekValue) {
     SearchCriteria criteria =
         new SearchCriteria(
-            Optional.of(new Airport("MAD")),
-            Optional.of(new Airport("LHR")),
-            Optional.of(Money.euros("250.00")),
-            Optional.of(new Carrier("IB")),
-            Optional.of(LocalDate.of(2026, 11, 25)),
+            new SearchFilters(
+                Optional.of(new Airport("MAD")),
+                Optional.of(new Airport("LHR")),
+                Optional.of(Money.euros("250.00")),
+                Optional.of(new Carrier("IB")),
+                Optional.of(LocalDate.of(2026, 11, 25))),
             sort);
 
     KeysetQuery query =

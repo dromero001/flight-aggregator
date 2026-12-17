@@ -12,6 +12,7 @@ import com.flightaggregator.adapter.persistence.support.SettableClock;
 import com.flightaggregator.adapter.persistence.support.ValkeyTestServer;
 import com.flightaggregator.application.port.in.PageCursor;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
@@ -45,11 +46,12 @@ class ValkeySearchCacheTest {
 
   private static final SearchCriteria FROM_MADRID =
       new SearchCriteria(
-          Optional.of(new Airport("MAD")),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
+          new SearchFilters(
+              Optional.of(new Airport("MAD")),
+              Optional.empty(),
+              Optional.empty(),
+              Optional.empty(),
+              Optional.empty()),
           SortOrder.PRICE);
 
   private static final Itinerary MADRID_NEW_YORK =

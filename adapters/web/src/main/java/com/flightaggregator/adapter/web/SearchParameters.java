@@ -1,6 +1,7 @@
 package com.flightaggregator.adapter.web;
 
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchQuery;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Airport;
@@ -84,11 +85,12 @@ record SearchParameters(
   SearchQuery toQuery() {
     return new SearchQuery(
         new SearchCriteria(
-            airport("origin", origin),
-            airport("destination", destination),
-            maxPrice(maxPrice),
-            carrier(carrier),
-            departureDate(departureDate),
+            new SearchFilters(
+                airport("origin", origin),
+                airport("destination", destination),
+                maxPrice(maxPrice),
+                carrier(carrier),
+                departureDate(departureDate)),
             sortOrder(sort)),
         limit(limit),
         Optional.ofNullable(cursor).map(CursorCodec::decode));

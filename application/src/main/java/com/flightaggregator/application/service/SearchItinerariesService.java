@@ -80,7 +80,11 @@ public final class SearchItinerariesService implements SearchItineraries {
         isCached(query)
             ? cachedOrRead(query, state.generation(), now)
             : pageOf(query, read(query, now));
-    query.criteria().origin().ifPresent(origin -> requestRefreshIfStale(origin, state, now));
+    query
+        .criteria()
+        .filters()
+        .origin()
+        .ifPresent(origin -> requestRefreshIfStale(origin, state, now));
     return page;
   }
 
@@ -96,7 +100,7 @@ public final class SearchItinerariesService implements SearchItineraries {
 
   /** Q3: only first pages of searches without Max Price. */
   private static boolean isCached(SearchQuery query) {
-    return query.cursor().isEmpty() && query.criteria().maxPrice().isEmpty();
+    return query.cursor().isEmpty() && query.criteria().filters().maxPrice().isEmpty();
   }
 
   private SearchPage cachedOrRead(SearchQuery query, long generation, Instant now) {

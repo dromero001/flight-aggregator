@@ -25,11 +25,11 @@ public record SearchKey(long generation, SearchCriteria criteria, int limit) {
         "search",
         Long.toString(generation),
         criteria.sort().name(),
-        orDash(criteria.origin().map(Airport::code)),
-        orDash(criteria.destination().map(Airport::code)),
-        orDash(criteria.carrier().map(Carrier::code)),
-        orDash(criteria.maxPrice().map(price -> price.amount().toPlainString())),
-        orDash(criteria.departureDate().map(LocalDate::toString)),
+        orDash(criteria.filters().origin().map(Airport::code)),
+        orDash(criteria.filters().destination().map(Airport::code)),
+        orDash(criteria.filters().carrier().map(Carrier::code)),
+        orDash(criteria.filters().maxPrice().map(price -> price.amount().toPlainString())),
+        orDash(criteria.filters().departureDate().map(LocalDate::toString)),
         Integer.toString(limit));
   }
 

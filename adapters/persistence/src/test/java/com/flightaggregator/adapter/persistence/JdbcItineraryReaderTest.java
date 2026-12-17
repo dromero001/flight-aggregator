@@ -10,6 +10,7 @@ import com.flightaggregator.adapter.persistence.support.OneSession;
 import com.flightaggregator.adapter.persistence.support.PostgresTestDatabase;
 import com.flightaggregator.application.port.in.InventoryUnavailableException;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.application.port.out.InventoryState;
@@ -170,13 +171,7 @@ class JdbcItineraryReaderTest {
   }
 
   private static SearchCriteria everything(SortOrder sort) {
-    return new SearchCriteria(
-        Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        sort);
+    return new SearchCriteria(SearchFilters.NONE, sort);
   }
 
   private static List<UUID> ids(Itinerary... itineraries) {
@@ -201,11 +196,12 @@ class JdbcItineraryReaderTest {
   private static SearchCriteria filters(
       String origin, String destination, String maxPrice, String carrier) {
     return new SearchCriteria(
-        Optional.ofNullable(origin).map(Airport::new),
-        Optional.ofNullable(destination).map(Airport::new),
-        Optional.ofNullable(maxPrice).map(Money::euros),
-        Optional.ofNullable(carrier).map(Carrier::new),
-        Optional.empty(),
+        new SearchFilters(
+            Optional.ofNullable(origin).map(Airport::new),
+            Optional.ofNullable(destination).map(Airport::new),
+            Optional.ofNullable(maxPrice).map(Money::euros),
+            Optional.ofNullable(carrier).map(Carrier::new),
+            Optional.empty()),
         SortOrder.PRICE);
   }
 
@@ -286,11 +282,12 @@ class JdbcItineraryReaderTest {
   /** By price, departing on {@code day} with no other filter. */
   private static SearchCriteria onDay(LocalDate day) {
     return new SearchCriteria(
-        Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        Optional.empty(),
-        Optional.of(day),
+        new SearchFilters(
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of(day)),
         SortOrder.PRICE);
   }
 

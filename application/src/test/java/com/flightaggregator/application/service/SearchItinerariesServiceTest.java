@@ -10,6 +10,7 @@ import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 import com.flightaggregator.application.port.in.InvalidCursorException;
 import com.flightaggregator.application.port.in.PageCursor;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SearchQuery;
 import com.flightaggregator.application.port.in.SeekPosition;
@@ -49,42 +50,39 @@ class SearchItinerariesServiceTest {
 
   /** Every search, no filter, by price. */
   private static final SearchCriteria ANYWHERE =
-      new SearchCriteria(
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          SortOrder.PRICE);
+      new SearchCriteria(SearchFilters.NONE, SortOrder.PRICE);
 
   /** Every search from Madrid, by price. */
   private static final SearchCriteria FROM_MADRID =
       new SearchCriteria(
-          Optional.of(MADRID),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
+          new SearchFilters(
+              Optional.of(MADRID),
+              Optional.empty(),
+              Optional.empty(),
+              Optional.empty(),
+              Optional.empty()),
           SortOrder.PRICE);
 
   /** Every search to Madrid, from anywhere, by price. */
   private static final SearchCriteria TO_MADRID =
       new SearchCriteria(
-          Optional.empty(),
-          Optional.of(MADRID),
-          Optional.empty(),
-          Optional.empty(),
-          Optional.empty(),
+          new SearchFilters(
+              Optional.empty(),
+              Optional.of(MADRID),
+              Optional.empty(),
+              Optional.empty(),
+              Optional.empty()),
           SortOrder.PRICE);
 
   /** Every search from Madrid up to 200 euros, by price: never cached (Q3). */
   private static final SearchCriteria FROM_MADRID_UP_TO_200 =
       new SearchCriteria(
-          Optional.of(MADRID),
-          Optional.empty(),
-          Optional.of(Money.euros("200.00")),
-          Optional.empty(),
-          Optional.empty(),
+          new SearchFilters(
+              Optional.of(MADRID),
+              Optional.empty(),
+              Optional.of(Money.euros("200.00")),
+              Optional.empty(),
+              Optional.empty()),
           SortOrder.PRICE);
 
   /** Three direct flights from Madrid to London, in the order the reader returns them. */
@@ -154,11 +152,12 @@ class SearchItinerariesServiceTest {
   void asksTheReaderForTheQuerysFiltersAfterNowWithOneRowMore() {
     SearchCriteria everyFilter =
         new SearchCriteria(
-            Optional.of(MADRID),
-            Optional.of(new Airport("LHR")),
-            Optional.of(Money.euros("200.00")),
-            Optional.of(new Carrier("IB")),
-            Optional.empty(),
+            new SearchFilters(
+                Optional.of(MADRID),
+                Optional.of(new Airport("LHR")),
+                Optional.of(Money.euros("200.00")),
+                Optional.of(new Carrier("IB")),
+                Optional.empty()),
             SortOrder.DURATION);
 
     service().search(firstPage(everyFilter, 2));
@@ -215,14 +214,7 @@ class SearchItinerariesServiceTest {
   void rejectsACursorOfAnotherSortOrder() {
     reader.holding(SECOND, THIRD);
     PageCursor byPrice = new PageCursor(GENERATION, SortOrder.PRICE, SeekPosition.of(FIRST));
-    SearchCriteria byDeparture =
-        new SearchCriteria(
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            SortOrder.DEPARTURE);
+    SearchCriteria byDeparture = new SearchCriteria(SearchFilters.NONE, SortOrder.DEPARTURE);
 
     assertThatThrownBy(
             () -> service().search(new SearchQuery(byDeparture, 2, Optional.of(byPrice))))
@@ -268,11 +260,12 @@ class SearchItinerariesServiceTest {
     reader.holding(first, second, third, departingAt(24, "2026-11-20T08:20:00Z", NOW));
     SearchCriteria byDeparture =
         new SearchCriteria(
-            Optional.of(MADRID),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
+            new SearchFilters(
+                Optional.of(MADRID),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()),
             SortOrder.DEPARTURE);
     SearchKey key = new SearchKey(GENERATION, byDeparture, 3);
     cache.put(
@@ -412,11 +405,12 @@ class SearchItinerariesServiceTest {
     reader.published(GENERATION, NOW.minus(Duration.ofMinutes(11)));
     SearchCriteria fromUnknown =
         new SearchCriteria(
-            Optional.of(unknown),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
-            Optional.empty(),
+            new SearchFilters(
+                Optional.of(unknown),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()),
             SortOrder.PRICE);
 
     service().search(firstPage(fromUnknown, 2));

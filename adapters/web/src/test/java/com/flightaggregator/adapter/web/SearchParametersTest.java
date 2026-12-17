@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.flightaggregator.application.port.in.PageCursor;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchQuery;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Airport;
@@ -28,11 +29,12 @@ class SearchParametersTest {
         .isEqualTo(
             new SearchQuery(
                 new SearchCriteria(
-                    Optional.of(new Airport("MAD")),
-                    Optional.of(new Airport("JFK")),
-                    Optional.of(Money.euros("100.00")),
-                    Optional.of(new Carrier("IB")),
-                    Optional.empty(),
+                    new SearchFilters(
+                        Optional.of(new Airport("MAD")),
+                        Optional.of(new Airport("JFK")),
+                        Optional.of(Money.euros("100.00")),
+                        Optional.of(new Carrier("IB")),
+                        Optional.empty()),
                     SortOrder.PRICE),
                 20,
                 Optional.empty()));
@@ -46,7 +48,7 @@ class SearchParametersTest {
     SearchQuery query =
         new SearchParameters(null, null, null, null, "2027-02-14", null, null, null).toQuery();
 
-    assertThat(query.criteria().departureDate()).contains(LocalDate.of(2027, 2, 14));
+    assertThat(query.criteria().filters().departureDate()).contains(LocalDate.of(2027, 2, 14));
   }
 
   /**
@@ -60,7 +62,7 @@ class SearchParametersTest {
     SearchQuery query =
         new SearchParameters(null, null, null, null, day, null, null, null).toQuery();
 
-    assertThat(query.criteria().departureDate()).contains(LocalDate.parse(day));
+    assertThat(query.criteria().filters().departureDate()).contains(LocalDate.parse(day));
   }
 
   /** The rule the 400's detail gives for a date the search cannot read. */
@@ -86,15 +88,7 @@ class SearchParametersTest {
     assertThat(query)
         .isEqualTo(
             new SearchQuery(
-                new SearchCriteria(
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.empty(),
-                    order),
-                100,
-                Optional.of(cursor)));
+                new SearchCriteria(SearchFilters.NONE, order), 100, Optional.of(cursor)));
   }
 
   /** Each bad value is refused with a message that names its parameter. */
