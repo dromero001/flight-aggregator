@@ -22,14 +22,14 @@ It writes `docs/user-manual/user-manual.pdf` (A4, page numbers, an outline from 
 
 Each script writes its PNGs into `docs/user-manual/images/`, or into the folder `MANUAL_IMAGES_DIR` names, to try a script without touching the manual's images. The data changes with every ingestion, so new screenshots may need new captions.
 
-| Script                        | Screenshots                                                                                              | What it does to the stack                                                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `capture-search.cjs`          | the search, its filters, sort, "Load more", errors, the two-stop itinerary, the price answers, the phone | About ten searches and seven price checks                                                                                            |
-| `capture-admin.cjs`           | the sign-in, the provider status, a run on demand, "Results updated."                                    | Starts one ingestion                                                                                                                 |
-| `capture-outage.cjs`          | the 503 answer, breakers open, a provider Degraded, legs kept                                            | Stops and starts `mock-gds`, runs two ingestions, ends with every provider Up; about five minutes                                    |
-| `capture-alternative.cjs`     | the alternative answer                                                                                   | Recreates `mock-gds` with Beta failing every request, then from `compose.yaml` alone; runs an ingestion; ends with every provider Up |
-| `capture-grafana-swagger.cjs` | Grafana and Swagger UI                                                                                   | One search; needs an ingestion in the last hour                                                                                      |
-| `capture-limits.cjs`          | the opened card on a phone, the search's 429                                                             | Spends the address's 60 searches of the minute                                                                                       |
+| Script | Screenshots | What it does to the stack |
+|---|---|---|
+| `capture-search.cjs` | the search, its filters, sort, "Load more", errors, the two-stop itinerary, the price answers, the phone | About ten searches and seven price checks |
+| `capture-admin.cjs` | the sign-in, the provider status, a run on demand, "Results updated." | Starts one ingestion |
+| `capture-outage.cjs` | the 503 answer, breakers open, a provider Degraded, legs kept | Stops and starts `mock-gds`, runs two ingestions, ends with every provider Up; about five minutes |
+| `capture-alternative.cjs` | the alternative answer | Recreates `mock-gds` with Beta failing every request, then from `compose.yaml` alone; runs an ingestion; ends with every provider Up |
+| `capture-grafana-swagger.cjs` | Grafana and Swagger UI | One search; needs an ingestion in the last hour |
+| `capture-limits.cjs` | the opened card on a phone, the search's 429 | Spends the address's 60 searches of the minute |
 
 ```bash
 node docs/user-manual/tools/capture-search.cjs
