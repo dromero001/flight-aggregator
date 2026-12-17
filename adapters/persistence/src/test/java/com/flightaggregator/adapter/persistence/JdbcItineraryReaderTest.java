@@ -269,7 +269,8 @@ class JdbcItineraryReaderTest {
 
   /**
    * A day's search reads only the day partitions that can hold it: the UTC days its local day spans
-   * at offsets from -12 to +14 hours, not the whole horizon (§4.3).
+   * at every offset {@code ZoneOffset} allows (±18 hours), not the whole horizon nor the DEFAULT
+   * partition (§4.3).
    */
   @Test
   void readsADaysSearchFromTheDayPartitionsAroundIt() throws SQLException {
@@ -344,7 +345,7 @@ class JdbcItineraryReaderTest {
    */
   private List<String> partitionsScannedBy(KeysetQuery query) throws SQLException {
     return plan(query).stream()
-        .flatMap(line -> Pattern.compile(" on (itinerary_[ab]_\\d{8})").matcher(line).results())
+        .flatMap(line -> Pattern.compile(" on (itinerary_[ab]_\\w+)").matcher(line).results())
         .map(match -> match.group(1))
         .distinct()
         .toList();

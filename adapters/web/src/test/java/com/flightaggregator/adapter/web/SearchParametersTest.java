@@ -49,6 +49,30 @@ class SearchParametersTest {
     assertThat(query.criteria().departureDate()).contains(LocalDate.of(2027, 2, 14));
   }
 
+  /**
+   * Session 11, Q4: only a malformed date is refused. A day already gone or past the horizon is a
+   * valid search that finds no flights; the API knows neither today in the origin's time zone nor
+   * the providers' horizon.
+   */
+  @ParameterizedTest
+  @CsvSource({"2020-01-01", "9999-12-31"})
+  void acceptsADayAlreadyGoneOrPastTheHorizon(String day) {
+    SearchQuery query =
+        new SearchParameters(null, null, null, null, day, null, null, null).toQuery();
+
+    assertThat(query.criteria().departureDate()).contains(LocalDate.parse(day));
+  }
+
+  /** The rule the 400's detail gives for a date the search cannot read. */
+  @Test
+  void explainsTheDateItExpects() {
+    assertThatThrownBy(
+            () ->
+                new SearchParameters(null, null, null, null, "14/02/2027", null, null, null)
+                    .toQuery())
+        .hasMessage("departureDate must be a date like 2027-02-14");
+  }
+
   /** The page after a cursor, in each sort order, at the largest page Q9 allows. */
   @ParameterizedTest
   @CsvSource({"price, PRICE", "departure, DEPARTURE", "duration, DURATION"})

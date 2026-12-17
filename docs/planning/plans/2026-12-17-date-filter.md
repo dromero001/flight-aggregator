@@ -27,7 +27,7 @@
 ### Task 2 — The `departureDate` filter in the API
 - `SearchParameters`: `departureDate`, an ISO calendar date (`YYYY-MM-DD`, a real day), 400 otherwise with *"departureDate must be a date like 2027-02-14"*.
 - `SearchCriteria` gains `Optional<LocalDate> departureDate`; `SearchKey` writes it (`-` when absent).
-- `KeysetQuery`: two conditions, the UTC bounds of the local day widened by the largest offsets (−12 h, +14 h), so PostgreSQL prunes to two or three partitions, and the exact local day from `departure + departure_offset`.
+- `KeysetQuery`: two conditions, the UTC bounds of the local day widened by the widest offsets `ZoneOffset` allows (±18 h), so PostgreSQL prunes to the three day partitions around it, and the exact local day from `departure + departure_offset`.
 - OpenAPI contract and `frontend/src/api/schema.d.ts` regenerated in the same commit.
 - Tests: the parameter's parsing; the reader returns a flight leaving at 23:30 local on the day asked although it is the next day in UTC, and not the one before; the cache key differs by date; the contract test.
 
