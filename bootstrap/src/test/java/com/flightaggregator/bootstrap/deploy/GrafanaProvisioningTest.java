@@ -259,7 +259,7 @@ class GrafanaProvisioningTest {
                 "CONFIRMED", "green",
                 "PRICE_CHANGED", "blue",
                 "ALTERNATIVE", "purple",
-                "NOT_FOUND", "text",
+                "NOT_FOUND", "#8e8e8e",
                 "NO_TRIP_THAT_DAY", "orange",
                 "NONE_CONFIRMED", "red"));
   }
