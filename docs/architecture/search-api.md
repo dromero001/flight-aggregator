@@ -90,7 +90,7 @@ On `docker compose up --build` (plan 5 Task 13, 2026-11-16, an Apple-silicon Mac
 - **Valkey stopped:** searches answered in 4 to 30 ms, health `DEGRADED` with `200`, and the cache came back on its own when Valkey did.
 - **Rate limit:** of 61 searches sent within one second, 60 answered `200` and the 61st `429` with `Retry-After: 59`.
 
-On the 90-day inventory (session 11, 2026-12-17; every number in the [progress report](../planning/progress/2026-12-17-date-filter.md#measurements-on-the-90-day-inventory)): a run published 1,023,028 itineraries in 44.8 s into 98 day partitions; the same combinations plus a destination alone, a date alone, a date with an origin and a date with a route took 0.3 to 33 ms cold and under 9 ms warm, with no sequential scan, so three times as many partitions did not slow the search.
+On the 90-day inventory (session 11, 2026-12-17; every number in the [progress report](../planning/progress/2026-12-17-date-filter.md#measurements-on-the-90-day-inventory)): a run published 1,023,028 itineraries in 44.8 s into 98 day partitions; the same combinations plus a destination alone, a date alone, a date with an origin and a date with a route took 0.4 to 33 ms on a first pass and under 9 ms on a second, with no sequential scan, so three times as many partitions did not slow the search.
 
 After the end-of-plan review's fixes (closing round 1, 2026-11-16, the same Mac shared with other stacks, so timings are noisy; every number is in the [progress report](../planning/progress/2026-11-15-search-api.md#end-of-plan-fix-round-1--importants)):
 

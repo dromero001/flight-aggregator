@@ -1,4 +1,4 @@
-import { isDay, lastDay } from './days';
+import { isDay, lastDaySold } from './days';
 
 export type SortOrder = 'price' | 'departure' | 'duration';
 
@@ -48,11 +48,10 @@ const RULES: Record<FilterField, Check> = {
     (value) => /^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(value) && /[1-9]/.test(value),
     'Enter an amount in euros above 0, like 150 or 149.99',
   ),
-  // Session 11, Q4: never a day before the system's own date, nor past the providers' horizon.
   departureDate: (value, today) => {
     if (!isDay(value)) return 'Enter a date like 2027-02-14';
     if (value < today) return 'Choose today or a later date';
-    if (value > lastDay(today)) {
+    if (value > lastDaySold(today)) {
       return 'We can only show flights from today to 3 months ahead';
     }
     return undefined;

@@ -1,6 +1,6 @@
 export const HORIZON_DAYS = 90;
 
-export function lastDay(today: string): string {
+export function lastDaySold(today: string): string {
   return addDays(today, HORIZON_DAYS - 1);
 }
 
@@ -26,7 +26,7 @@ export const WEEK = 7;
 
 export function firstDayAround(chosen: string, today: string): string {
   const earliest = today;
-  const latest = addDays(lastDay(today), -(WEEK - 1));
+  const latest = addDays(lastDaySold(today), -(WEEK - 1));
   const centred = addDays(chosen, -Math.floor(WEEK / 2));
   if (centred < earliest) return earliest;
   return centred > latest ? latest : centred;

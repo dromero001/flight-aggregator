@@ -4,5 +4,5 @@ import java.util.List;
 
 public interface PriceCalendar {
 
-  List<DayPrice> week(CalendarQuery query);
+  List<DayPrice> week(CalendarQuery query) throws InventoryUnavailableException;
 }

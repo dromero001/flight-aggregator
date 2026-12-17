@@ -2,7 +2,10 @@ import { expect, test } from 'vitest';
 import { addDays, firstDayAround, localToday } from './days';
 
 test("reads today in the browser's own time zone", () => {
-  expect(localToday(new Date(2027, 0, 10, 0, 30))).toBe('2027-01-10');
+  const halfPastMidnight = new Date(2027, 0, 10, 0, 30);
+  expect(halfPastMidnight.toISOString().slice(0, 10)).toBe('2027-01-09');
+
+  expect(localToday(halfPastMidnight)).toBe('2027-01-10');
 });
 
 test('counts days across months and years', () => {

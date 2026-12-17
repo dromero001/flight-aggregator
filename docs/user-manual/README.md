@@ -2,7 +2,7 @@
 
 This manual shows how to use the Flight Aggregator: how a customer searches flights, how an admin watches the providers and starts an ingestion, how the team reads its metrics, traces and logs in Grafana, and how a developer tries the API in Swagger UI. It describes only what the application does.
 
-- **Version:** manual `v1.2.0`, for the application as released in `v1.1.0` (the manual changes no code).
+- **Version:** manual `v1.3.0`, for the application as released in `v1.3.0`, which added the departure date and the prices by day.
 - **Readers:** the reviewers of this take-home, and anyone who runs the stack on their own machine.
 - **Why it works the way it does:** the [architecture documents](../architecture/README.md) and [SOLUTION.md](../../SOLUTION.md). This manual links to them and does not repeat them.
 - **PDF:** [`user-manual.pdf`](user-manual.pdf) is generated from this file, which is the source of truth. To rebuild it after a change, run `node docs/user-manual/tools/build-pdf.cjs` from the repository's root; [tools](tools/README.md) lists what it needs.
@@ -32,7 +32,7 @@ This manual shows how to use the Flight Aggregator: how a customer searches flig
 | Prometheus | `http://localhost:9090` | Its alerts page and query screen |
 | Mock providers | `http://localhost:8081` | Alpha, Beta and Gamma |
 
-The screenshots in this manual come from a stack running `v1.1.0`. The flights, prices and times in them change with every ingestion, so yours will differ.
+The screenshots in this manual come from a stack running `v1.3.0`, except those of a provider outage, of the alternative answer and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
 
 ## 1. Customer: searching flights
 
@@ -128,7 +128,7 @@ The page shows 20 flights at a time, and "Showing N flights" above the list coun
 
 Click a card to open it. The card then shows each leg, and asks the providers for the current price of every leg. This live check is the re-price.
 
-The example below is a trip from Edinburgh (EDI) to Bogota (BOG) with two stops. The summary names each stop and its layover: 9 hours 40 minutes in London (LHR) and 14 hours 15 minutes in Madrid (MAD). The trip lands the next day, local time, so the arrival shows "+1 day". The opened card lists the three legs, each with its flight, its airports and its local times; a leg that lands on a later day than it took off shows "+1 day" too.
+The example below is a trip from Edinburgh (EDI) to Bogota (BOG) with two stops. The summary names each stop and its layover: 22 hours 20 minutes in London (LHR) and 1 hour 35 minutes in Madrid (MAD). The trip lands the next day, local time, so the arrival shows "+1 day". The opened card lists the three legs, each with its flight, its airports and its local times; a leg that lands on a later day than it took off shows "+1 day" too.
 
 ![An opened card from Edinburgh to Bogota: two stops in London and Madrid with their layovers, the three legs with their flights and local times, "+1 day" on the arrival, and the re-price's answer "Price changed: was €825.79, now €892.59" with a Select button](images/itinerary-with-stops.png)
 
@@ -138,7 +138,7 @@ While the price is checked, the card says "Checking the price…". Then it shows
 
 | The card says | What it means |
 |---|---|
-| "Price confirmed: €437.33" | The providers confirm the price the card showed. |
+| "Price confirmed: €403.60" | The providers confirm the price the card showed. |
 | "Price changed: was €368.59, now €396.93" | The price has changed since the search. The card's price on the right shows the new one. |
 | "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight. |
 | "We can't confirm the price right now. Please try again in a few minutes." | No provider could confirm this flight or an alternative. |
@@ -228,8 +228,8 @@ While your Keycloak session lasts, reloading the page or opening it again does n
 The line under the button describes the published inventory:
 
 - **Generation N:** the number of the published inventory. Each publication adds one: an ingestion, or a search's background refresh of one airport's flights (see [When the results change while you browse](#when-the-results-change-while-you-browse)).
-- **Published 4 min ago:** when the last ingestion published the inventory. A background refresh moves the generation on but not this time.
-- **Next ingestion in 26 min:** when the next scheduled run is due ("Next ingestion due" once its time has come). The aggregator runs one every 30 minutes.
+- **Published 18 min ago:** when the last ingestion published the inventory. A background refresh moves the generation on but not this time.
+- **Next ingestion in 13 min:** when the next scheduled run is due ("Next ingestion due" once its time has come). The aggregator runs one every 30 minutes.
 
 Before the first run ends, the screen says "No ingestion has run yet.", or "First ingestion in progress." while it runs.
 
@@ -358,7 +358,7 @@ Swagger UI lists every endpoint of the API and lets you call them from the brows
 
 *A search tried from Swagger UI.*
 
-To read the next page, copy `nextCursor` from the response into `cursor` and press **Execute** again. Re-price works the same way: copy an itinerary's `id` into **POST /api/itineraries/{id}/reprice**. The same limits apply as on the dashboard: 60 searches and 10 re-prices a minute per address.
+To read the next page, copy `nextCursor` from the response into `cursor` and press **Execute** again. Re-price works the same way: copy an itinerary's `id` into **POST /api/itineraries/{id}/reprice**. The same limits apply as on the dashboard: 60 searches, 10 re-prices and 60 price calendars a minute per address.
 
 ### Call an admin endpoint
 

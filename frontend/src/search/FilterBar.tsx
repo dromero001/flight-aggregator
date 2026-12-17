@@ -1,5 +1,5 @@
 import { useId, useState, type SubmitEvent } from 'react';
-import { lastDay } from './days';
+import { lastDaySold } from './days';
 import styles from './FilterBar.module.css';
 import {
   FILTER_FIELDS,
@@ -52,7 +52,7 @@ export function FilterBar({ criteria, today, errors, onSubmit }: FilterBarProps)
   const [draft, setDraft] = useState(fromUrl);
   const [shownKey, setShownKey] = useState(urlKey);
   const listsId = useId();
-  const daysSold = { min: today, max: lastDay(today) };
+  const daysSold = { min: today, max: lastDaySold(today) };
   // The inputs follow the URL (Back, Forward, a normalised search) without remounting the form, which would drop the focus. A sort change leaves the URL's filters alone, so unsent typing stays.
   if (shownKey !== urlKey) {
     setShownKey(urlKey);

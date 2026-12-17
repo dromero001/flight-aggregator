@@ -41,10 +41,7 @@ export function useItinerarySearch(criteria: SearchCriteria, enabled: boolean) {
 export function useSearchResets() {
   const queryClient = useQueryClient();
   return {
-    /**
-     * "Reload" (Q4-A): drops every loaded page and reads the first one on the current generation,
-     * and the price calendar's weeks with it, so the strip's prices are of that generation too.
-     */
+    /** "Reload" (Q4-A): drops every loaded page and reads the first one on the current generation. */
     reload: (criteria: SearchCriteria) => {
       void queryClient.resetQueries({ queryKey: itinerarySearchKey(criteria), exact: true });
       void queryClient.resetQueries({ queryKey: [PRICE_CALENDAR] });

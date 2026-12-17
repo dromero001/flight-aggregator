@@ -30,12 +30,18 @@ final class FilterConditions {
   }
 
   static Condition departingBetween(LocalDate first, LocalDate last) {
+    return Condition.all(List.of(partitionsCovering(first, last), localDayBetween(first, last)));
+  }
+
+  private static Condition partitionsCovering(LocalDate first, LocalDate last) {
     return new Condition(
-        "departure >= ? AND departure < ? AND " + LOCAL_DEPARTURE_DAY + " BETWEEN ? AND ?",
+        "departure >= ? AND departure < ?",
         ProviderTime.instantParameter(earliestStartAnywhere(first)),
-        ProviderTime.instantParameter(latestEndAnywhere(last)),
-        first,
-        last);
+        ProviderTime.instantParameter(latestEndAnywhere(last)));
+  }
+
+  private static Condition localDayBetween(LocalDate first, LocalDate last) {
+    return new Condition(LOCAL_DEPARTURE_DAY + " BETWEEN ? AND ?", first, last);
   }
 
   private static Instant earliestStartAnywhere(LocalDate day) {
