@@ -39,6 +39,17 @@ main(async () => {
   await page.waitForTimeout(4_000);
   await shot(page, 'grafana-panel-ingestion.png');
 
+  await page.goto(`${GRAFANA}/d/flight-aggregator?orgId=1&from=now-1h&to=now`);
+  await page.getByText('Re-price results', { exact: true }).first().waitFor({ timeout: 30_000 });
+  await closeNavigation();
+  await page.getByText('Re-price results', { exact: true }).first().hover();
+  await page.locator('button[aria-label="Menu for panel Re-price results"]').click();
+  await page.getByRole('menuitem', { name: /View/ }).first().click();
+  await page.getByRole('button', { name: 'Back to dashboard' }).waitFor();
+  await pointerAway();
+  await page.waitForTimeout(4_000);
+  await shot(page, 'grafana-panel-reprice-results.png');
+
   // A run's log line, then its trace.
   await page.goto(exploreUrl('loki', { expr: '{service_name="flight-aggregator"} |= "Ingestion run ended"' }));
   await page.getByText('Ingestion run ended', { exact: true }).first().waitFor({ timeout: 30_000 });

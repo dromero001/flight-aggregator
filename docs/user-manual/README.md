@@ -2,7 +2,7 @@
 
 This manual shows how to use the Flight Aggregator: how a customer searches flights, how an admin watches the providers and starts an ingestion, how the team reads its metrics, traces and logs in Grafana, and how a developer tries the API in Swagger UI. It describes only what the application does.
 
-- **Version:** manual `v1.4.0`, for the application as released in `v1.4.0`: `v1.3.0` added the departure date and the prices by day, `v1.4.0` the "Re-price results" panel in Grafana.
+- **Version:** manual `v1.4.1`, for the application as released in `v1.4.1` (the same code as `v1.4.0`): `v1.3.0` added the departure date and the prices by day, `v1.4.0` the "Re-price results" panel in Grafana.
 - **Readers:** the reviewers of this take-home, and anyone who runs the stack on their own machine.
 - **Why it works the way it does:** the [architecture documents](../architecture/README.md) and [SOLUTION.md](../../SOLUTION.md). This manual links to them and does not repeat them.
 - **PDF:** [`user-manual.pdf`](user-manual.pdf) is generated from this file, which is the source of truth. To rebuild it after a change, run `node docs/user-manual/tools/build-pdf.cjs` from the repository's root; [tools](tools/README.md) lists what it needs.
@@ -32,7 +32,7 @@ This manual shows how to use the Flight Aggregator: how a customer searches flig
 | Prometheus | `http://localhost:9090` | Its alerts page and query screen |
 | Mock providers | `http://localhost:8081` | Alpha, Beta and Gamma |
 
-The screenshots in this manual come from a stack running `v1.3.0` or `v1.4.0`, except those of a provider outage and of Swagger UI's Authorize dialog, taken on `v1.1.0`, whose screens did not change. The flights, prices and times in them change with every ingestion, so yours will differ.
+Every screenshot in this manual comes from a stack running `v1.4.0`. The flights, prices and times in them change with every ingestion, so yours will differ.
 
 ## 1. Customer: searching flights
 
@@ -130,7 +130,7 @@ Click a card to open it. The card then shows each leg, and asks the providers fo
 
 The example below is a trip from Edinburgh (EDI) to Bogota (BOG) with two stops. The summary names each stop and its layover: 22 hours 20 minutes in London (LHR) and 1 hour 35 minutes in Madrid (MAD). The trip lands the next day, local time, so the arrival shows "+1 day". The opened card lists the three legs, each with its flight, its airports and its local times; a leg that lands on a later day than it took off shows "+1 day" too.
 
-![An opened card from Edinburgh to Bogota: two stops in London and Madrid with their layovers, the three legs with their flights and local times, "+1 day" on the arrival, and the re-price's answer "Price changed: was €825.79, now €892.59" with a Select button](images/itinerary-with-stops.png)
+![An opened card from Edinburgh to Bogota: two stops in London and Madrid with their layovers, the three legs with their flights and local times, "+1 day" on the arrival, and the re-price's answer "Price changed: was €804.85, now €877.28" with a Select button](images/itinerary-with-stops.png)
 
 *An itinerary with two stops, opened: the summary gives the layovers, the list below gives each leg.*
 
@@ -138,23 +138,23 @@ While the price is checked, the card says "Checking the price…". Then it shows
 
 | The card says | What it means |
 |---|---|
-| "Price confirmed: €403.60" | The providers confirm the price the card showed. |
-| "Price changed: was €368.59, now €396.93" | The price has changed since the search. The card's price on the right shows the new one. |
+| "Price confirmed: €389.78" | The providers confirm the price the card showed. |
+| "Price changed: was €368.32, now €374.16" | The price has changed since the search. The card's price on the right shows the new one. |
 | "We couldn't confirm this flight. This is the best alternative we found." | The chosen flight could not be confirmed, so the search offers another itinerary on the same route, leaving the same day. Its legs appear under "Alternative legs", with a date before the time of any leg that leaves on another day than the chosen flight (a connection after midnight, for example). If no other flight that day can be confirmed, you get the next answer instead. |
 | "We can't confirm the price right now. Please try again in a few minutes." | Neither this flight nor another flight of its route leaving the same day could be confirmed: the providers did not confirm them, or no other flight leaves that day. |
 | "This flight is no longer available. Search again for current flights." | The flight is no longer on sale. |
 
-![An opened card with "Price confirmed: €403.60" and a Select button](images/reprice-confirmed.png)
+![An opened card with "Price confirmed: €389.78" and a Select button](images/reprice-confirmed.png)
 
 *A confirmed price.*
 
-![An opened card with "Price changed: was €368.59, now €396.93"; the price on the right shows €396.93](images/reprice-price-changed.png)
+![An opened card with "Price changed: was €368.32, now €374.16"; the price on the right shows €374.16](images/reprice-price-changed.png)
 
 *A changed price: the card's price shows the new amount.*
 
-![An opened card from Madrid to New York, leaving Thu 17 Dec at 18:30 with two stops, whose price could not be confirmed: the notice "We couldn't confirm this flight. This is the best alternative we found.", the alternative's three legs under "Alternative legs", the first leaving the same day at 15:50 and the next two on Fri 18 Dec with that date shown, and "Price confirmed: €799.41" with a Select button](images/reprice-alternative.png)
+![An opened card from Madrid to London, leaving Fri 18 Dec at 07:55 with two stops, whose price could not be confirmed: the notice "We couldn't confirm this flight. This is the best alternative we found.", the alternative's direct leg under "Alternative legs", Iberia IB 1227 leaving Madrid the same day at 16:20, and "Price confirmed: €159.72" with a Select button](images/reprice-alternative.png)
 
-*An alternative: one provider was made to fail on purpose. The alternative leaves the same day as the chosen flight; its connections the next day show their date, and the card's own price stays as it was.*
+*An alternative: one provider was made to fail on purpose. The alternative leaves the same day as the chosen flight, so its leg shows no date, and the card's own price stays as it was.*
 
 ![An opened card with the message "We can't confirm the price right now. Please try again in a few minutes."](images/reprice-unavailable.png)
 
@@ -186,7 +186,7 @@ The page works on a phone's width: the filters stack one above the other, and ea
 
 *The search at 390 pixels wide.*
 
-![An opened card on a phone: the Edinburgh to Bogota trip with two stops, the price under the flights, the three legs and "Price confirmed: €762.79" with a Select button](images/itinerary-phone.png)
+![An opened card on a phone: the Edinburgh to Bogota trip with two stops, the price under the flights, the three legs and "Price confirmed: €796.30" with a Select button](images/itinerary-phone.png)
 
 *An opened card on a phone.*
 
@@ -221,15 +221,15 @@ While your Keycloak session lasts, reloading the page or opening it again does n
 
 ### Read the provider status
 
-![The Provider status screen: "Run ingestion now", Generation 232, Published 18 min ago, Next ingestion in 13 min, and a table of the three providers, all Up with their circuit breakers Closed](images/admin-provider-status.png)
+![The Provider status screen: "Run ingestion now", Generation 248, Published 2 min ago, Next ingestion in 29 min, and a table of the three providers, all Up with their circuit breakers Closed](images/admin-provider-status.png)
 
 *Every provider healthy after the last run.*
 
 The line under the button describes the published inventory:
 
 - **Generation N:** the number of the published inventory. Each publication adds one: an ingestion, or a search's background refresh of one airport's flights (see [When the results change while you browse](#when-the-results-change-while-you-browse)).
-- **Published 18 min ago:** when the last ingestion published the inventory. A background refresh moves the generation on but not this time.
-- **Next ingestion in 13 min:** when the next scheduled run is due ("Next ingestion due" once its time has come). The aggregator runs one every 30 minutes.
+- **Published 2 min ago:** when the last ingestion published the inventory. A background refresh moves the generation on but not this time.
+- **Next ingestion in 29 min:** when the next scheduled run is due ("Next ingestion due" once its time has come). The aggregator runs one every 30 minutes.
 
 Before the first run ends, the screen says "No ingestion has run yet.", or "First ingestion in progress." while it runs.
 
@@ -321,6 +321,10 @@ To look at one panel on its own, hover over its title, open the panel's menu and
 
 *The Ingestion panel, viewed alone, with its display options beside it.*
 
+![The Re-price results panel on its own over the last hour: price checks per second stacked by answer, mostly NONE_CONFIRMED in red while one provider was failing on purpose, with PRICE_CHANGED in blue and CONFIRMED in green; the legend lists the six answers](images/grafana-panel-reprice-results.png)
+
+*The Re-price results panel during the manual's screenshots, when one provider was made to fail: the red `NONE_CONFIRMED` is what a provider outage looks like there.*
+
 The time picker at the top right sets the period every panel shows. The alert rules are explained in [Observability, alert rules](../architecture/observability.md#alert-rules); Prometheus's own alerts page is `http://localhost:9090/alerts`.
 
 ### Follow an ingestion run from its log line to its trace
@@ -389,7 +393,9 @@ Your connection has made more than 60 searches or 10 price checks in the current
 
 ### "We can't confirm the price right now" (503 with Retry-After)
 
-Neither the flight nor another flight of its route leaving the same day could be confirmed. The API answers `503` with a `Retry-After` header that says, in seconds, when to ask again (60). Open the card again after that, or choose another day if the route has few flights. If it keeps happening, the team tells the two causes apart on Grafana's **Re-price results** panel ([Monitoring with Grafana](#3-monitoring-with-grafana)): `NO_TRIP_THAT_DAY` means no other flight of the route leaves that day, `NONE_CONFIRMED` that other flights were tried and none was confirmed, and an admin then checks the provider status: the providers may be down. The card says the same when the dashboard cannot reach the API.
+Neither the flight nor another flight of its route leaving the same day could be confirmed. The API answers `503` with a `Retry-After` header that says, in seconds, when to ask again (60). Open the card again after that, or choose another day if the route has few flights.
+
+If it keeps happening, Grafana's **Re-price results** panel ([Read the dashboard](#read-the-dashboard)) tells the two causes apart. `NONE_CONFIRMED` means other flights that day were tried and none was confirmed; `NO_TRIP_THAT_DAY` that the route has no other flight that day (a lone flight failed by a provider outage counts here too). In either case an admin checks the provider status: the providers may be down. The card says the same when the dashboard cannot reach the API.
 
 A search answers `503` with `Retry-After` too when the database cannot read the flights in time. The dashboard then says "Flights could not be loaded. Search again in a moment." with a **Try again** button; a client of the API waits the `Retry-After` seconds before asking again.
 

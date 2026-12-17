@@ -23,7 +23,7 @@ main(async () => {
     compose('-f', 'compose.yaml', '-f', override, 'up', '-d', '--no-deps', '--no-build', 'mock-gds');
     await mockHealthy();
     // Direct flights: one leg, so a card whose only seller is Beta has nothing else to confirm it.
-    await page.goto(`${DASHBOARD}/?origin=MAD&destination=JFK&sort=departure`);
+    await page.goto(`${DASHBOARD}/?origin=MAD&destination=LHR&sort=departure`);
     await waitResults(page);
     for (let i = 0; i < ATTEMPTS && !found; i++) {
       const card = page.locator('article').nth(i);
