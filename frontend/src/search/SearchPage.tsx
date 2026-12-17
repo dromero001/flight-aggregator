@@ -1,15 +1,25 @@
 import { useSearchParams } from 'react-router';
+import { localToday } from './days';
 import { FilterBar } from './FilterBar';
+import { PriceStrip } from './PriceStrip';
 import { ResultsList } from './ResultsList';
 import styles from './SearchPage.module.css';
-import { parseSearch, toSearchParams, type SearchFilters, type SortOrder } from './searchParams';
+import {
+  dayFreeFilters,
+  parseSearch,
+  toSearchParams,
+  type SearchFilters,
+  type SortOrder,
+} from './searchParams';
 import { SortTabs } from './SortTabs';
 import { useSearchResets } from './useItinerarySearch';
 
 export function SearchPage() {
   const { retryIfFailed } = useSearchResets();
   const [params, setParams] = useSearchParams();
-  const { criteria, errors } = parseSearch(params);
+  const today = localToday();
+  const { criteria, errors } = parseSearch(params, today);
+  const valid = Object.keys(errors).length === 0;
 
   function search(filters: SearchFilters) {
     const next = toSearchParams({ ...filters, sort: criteria.sort });
@@ -28,10 +38,20 @@ export function SearchPage() {
   return (
     <div className={styles.page}>
       <h1>Find flights</h1>
-      <FilterBar criteria={criteria} errors={errors} onSubmit={search} />
+      <FilterBar criteria={criteria} today={today} errors={errors} onSubmit={search} />
       <SortTabs value={criteria.sort} onChange={sortBy} />
+      {valid && criteria.departureDate && (
+        <PriceStrip
+          filters={dayFreeFilters(criteria)}
+          chosen={criteria.departureDate}
+          today={today}
+          onPick={(departureDate) => {
+            setParams(toSearchParams({ ...criteria, departureDate }));
+          }}
+        />
+      )}
       {/* The API would reject an invalid filter; its field error already says why. */}
-      <ResultsList criteria={criteria} enabled={Object.keys(errors).length === 0} />
+      <ResultsList criteria={criteria} enabled={valid} />
     </div>
   );
 }

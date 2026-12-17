@@ -44,7 +44,7 @@ Project skills live in [`.claude/skills/`](../../.claude/skills); plugins are de
 
 | Skill | Where | Origin | Used for |
 |---|---|---|---|
-| `brief-scope` | `.claude/skills/brief-scope/` | Written for this project ([how it was tested](sessions/05-scope-guard-and-agent-skills.md)) | Keep every proposal within the brief and the recorded decisions; flag extras for the user |
+| `brief-scope` | `.claude/skills/brief-scope/` | Written for this project ([how it was tested](sessions/05-scope-guard-and-agent-skills.md)) | Keep every proposal within the brief and the recorded decisions; flag extras for the user, and ask about what any user of the domain expects instead of settling it as a non-goal (added after [session 10](sessions/10-unverified-date-filter-assumption.md), the user's decision in [session 11](sessions/11-date-filter.md)) |
 | `thermo-nuclear-code-quality-review` | `.claude/skills/thermo-nuclear-code-quality-review/` | The author's own skill | Strict maintainability review before every commit |
 | `prompt-log` | `.claude/skills/prompt-log/` | Written for this project ([how it was tested](sessions/09-lost-sessions-and-recovery.md)) | Record each prompt that added value in the session file when it happens, translated into English, so a dropped session loses none |
 | `deslop` | `.claude/skills/deslop/` | The author's own skill | Remove AI-generated code slop from a diff |

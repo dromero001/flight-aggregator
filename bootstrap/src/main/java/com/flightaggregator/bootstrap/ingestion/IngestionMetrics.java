@@ -110,7 +110,7 @@ public final class IngestionMetrics {
         .register(meters);
   }
 
-  /** The whole days from now until the day partitions end: 37 just after a run (§4.3). */
+  /** The whole days from now until the day partitions end: 97 just after a run (§4.3). */
   private double partitionDaysAhead(Publication publication) {
     return Duration.between(clock.now(), publication.partitionedUntil()).toDays();
   }

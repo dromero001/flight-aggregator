@@ -1,4 +1,5 @@
 import { useId, useState, type SubmitEvent } from 'react';
+import { lastDaySold } from './days';
 import styles from './FilterBar.module.css';
 import {
   FILTER_FIELDS,
@@ -17,16 +18,18 @@ import { codeNamed, SUGGESTIONS, type SuggestionList } from './suggestions';
  */
 const CONTROLS: Record<
   FilterField,
-  { label: string; inputMode?: 'decimal'; suggestions?: SuggestionList }
+  { label: string; type?: 'date'; inputMode?: 'decimal'; suggestions?: SuggestionList }
 > = {
   origin: { label: 'From', suggestions: 'airports' },
   destination: { label: 'To', suggestions: 'airports' },
   carrier: { label: 'Airline', suggestions: 'airlines' },
   maxPrice: { label: 'Max price', inputMode: 'decimal' },
+  departureDate: { label: 'Date', type: 'date' },
 };
 
 interface FilterBarProps {
   criteria: SearchCriteria;
+  today: string;
   errors: FieldErrors;
   onSubmit: (filters: SearchFilters) => void;
 }
@@ -39,15 +42,17 @@ function draftFrom(criteria: SearchCriteria): Draft {
     destination: criteria.destination ?? '',
     carrier: criteria.carrier ?? '',
     maxPrice: criteria.maxPrice ?? '',
+    departureDate: criteria.departureDate ?? '',
   };
 }
 
-export function FilterBar({ criteria, errors, onSubmit }: FilterBarProps) {
+export function FilterBar({ criteria, today, errors, onSubmit }: FilterBarProps) {
   const fromUrl = draftFrom(criteria);
   const urlKey = JSON.stringify(fromUrl);
   const [draft, setDraft] = useState(fromUrl);
   const [shownKey, setShownKey] = useState(urlKey);
   const listsId = useId();
+  const daysSold = { min: today, max: lastDaySold(today) };
   // The inputs follow the URL (Back, Forward, a normalised search) without remounting the form, which would drop the focus. A sort change leaves the URL's filters alone, so unsent typing stays.
   if (shownKey !== urlKey) {
     setShownKey(urlKey);
@@ -65,14 +70,14 @@ export function FilterBar({ criteria, errors, onSubmit }: FilterBarProps) {
     // The inputs show what was searched, normalised (" mad " and "madrid" are MAD), as the URL
     // will read it. Not the URL's current values: the router applies a new search's URL in a
     // transition, after this render, so they would show the previous search for a moment.
-    const searched = parseSearch(toSearchParams({ ...sent, sort: criteria.sort })).criteria;
+    const searched = parseSearch(toSearchParams({ ...sent, sort: criteria.sort }), today).criteria;
     setDraft(draftFrom(searched));
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
       {FILTER_FIELDS.map((field) => {
-        const { label, inputMode, suggestions } = CONTROLS[field];
+        const { label, type = 'text', inputMode, suggestions } = CONTROLS[field];
         const error = errors[field];
         const errorId = `${field}-error`;
         return (
@@ -82,7 +87,8 @@ export function FilterBar({ criteria, errors, onSubmit }: FilterBarProps) {
               <input
                 className={styles.input}
                 name={field}
-                type="text"
+                type={type}
+                {...(type === 'date' ? daysSold : {})}
                 inputMode={inputMode}
                 list={suggestions && `${listsId}-${suggestions}`}
                 value={draft[field]}

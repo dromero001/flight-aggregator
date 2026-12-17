@@ -12,6 +12,7 @@ import ch.qos.logback.core.read.ListAppender;
 import com.flightaggregator.adapter.persistence.support.SettableClock;
 import com.flightaggregator.adapter.persistence.support.ValkeyTestServer;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.application.port.out.SearchKey;
@@ -45,10 +46,8 @@ class ValkeyFailuresTest {
       new SearchKey(
           4,
           new SearchCriteria(
-              Optional.of(MADRID),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty(),
+              new SearchFilters(
+                  Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
               SortOrder.PRICE),
           20);
 

@@ -4,6 +4,16 @@ const { DASHBOARD, COLUMN, launch, desktop, phone, shot, waitResults, openCard, 
 
 const MAD_JFK = `${DASHBOARD}/?origin=MAD&destination=JFK&carrier=IB&maxPrice=700`;
 
+function dayFromToday(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return [
+    String(date.getFullYear()),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
 main(async () => {
   const browser = await launch();
   const page = await (await desktop(browser)).newPage();
@@ -37,6 +47,21 @@ main(async () => {
   await page.mouse.wheel(0, 200);
   await page.waitForTimeout(300);
   await shot(page, 'search-load-more.png', { clip: COLUMN });
+
+  await page.goto(`${DASHBOARD}/?origin=MAD&destination=JFK`);
+  await waitResults(page);
+  await page.getByLabel('Date').fill(dayFromToday(14));
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.waitForURL(/departureDate=/);
+  await page.getByRole('navigation', { name: 'Prices by day' }).waitFor();
+  await waitResults(page);
+  await page.waitForTimeout(300);
+  await shot(page, 'search-date.png', { clip: COLUMN });
+
+  await page.getByLabel('Date').fill(dayFromToday(120));
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByText('We can only show flights from today to 3 months ahead').waitFor();
+  await shot(page, 'search-date-error.png', { clip: { x: 0, y: 60, width: 900, height: 300 } });
 
   // A field error: a partial city name.
   await page.goto(`${DASHBOARD}/`);

@@ -61,7 +61,7 @@ main(async () => {
   await page.goto(`${API}/swagger-ui.html`);
   await page.getByText('Flight aggregator API').first().waitFor({ timeout: 30_000 });
   await page.waitForTimeout(1_000);
-  await shot(page, 'swagger-overview.png');
+  await shot(page, 'swagger-overview.png', { fullPage: true });
 
   const search = page.locator('.opblock-get').filter({ hasText: '/api/itineraries' }).first();
   await search.locator('.opblock-summary').click();

@@ -3,6 +3,7 @@ package com.flightaggregator.application.port.out;
 import com.flightaggregator.application.port.in.SearchCriteria;
 import com.flightaggregator.domain.Airport;
 import com.flightaggregator.domain.Carrier;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -13,7 +14,8 @@ import java.util.Optional;
 public record SearchKey(long generation, SearchCriteria criteria, int limit) {
 
   /**
-   * {@code search:<generation>:<sort>:<origin|->:<destination|->:<carrier|->:<maxPrice|->:<limit>},
+   * {@code
+   * search:<generation>:<sort>:<origin|->:<destination|->:<carrier|->:<maxPrice|->:<departureDate|->:<limit>},
    * an absent filter written {@code -}. Codes and amounts are normalised by their types, so equal
    * criteria always give the same key.
    */
@@ -23,10 +25,11 @@ public record SearchKey(long generation, SearchCriteria criteria, int limit) {
         "search",
         Long.toString(generation),
         criteria.sort().name(),
-        orDash(criteria.origin().map(Airport::code)),
-        orDash(criteria.destination().map(Airport::code)),
-        orDash(criteria.carrier().map(Carrier::code)),
-        orDash(criteria.maxPrice().map(price -> price.amount().toPlainString())),
+        orDash(criteria.filters().origin().map(Airport::code)),
+        orDash(criteria.filters().destination().map(Airport::code)),
+        orDash(criteria.filters().carrier().map(Carrier::code)),
+        orDash(criteria.filters().maxPrice().map(price -> price.amount().toPlainString())),
+        orDash(criteria.departureDate().map(LocalDate::toString)),
         Integer.toString(limit));
   }
 

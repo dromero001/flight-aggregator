@@ -351,13 +351,16 @@ class RepriceItineraryServiceTest {
 
   /**
    * Q4, R5: a choice whose first leg left before now is never quoted, though its provider still
-   * lists it; the route's next itinerary is offered instead.
+   * lists it; the next itinerary of its route that day is offered instead.
    */
   @Test
   void aDepartedChoiceGoesToTheAlternative() {
     Leg departed = leg(ALPHA, 30, "MAD", "BCN", "2026-11-20T07:00:00Z", Legs.QUOTED_AT);
     Itinerary choice = trip(departed);
-    Itinerary next = toBarcelona(GAMMA, 11, "180.00");
+    Itinerary next =
+        trip(
+            pricedAt(
+                leg(GAMMA, 11, "MAD", "BCN", "2026-11-20T12:00:00Z", Legs.QUOTED_AT), "180.00"));
     reader.with(choice, next);
     sells(offer(departed, ALPHA, "100.00"));
     Leg confirmed = offer(next.legs().getFirst(), GAMMA, "180.00");
@@ -368,6 +371,58 @@ class RepriceItineraryServiceTest {
     assertThat(result).isEqualTo(new RepriceResult.Alternative(trip(confirmed)));
     assertThat(repository.updated()).containsExactly(trip(confirmed));
     assertThat(asked).doesNotContain(new Quote(ALPHA, departed.key()));
+  }
+
+  @Test
+  void offersOnlyAnAlternativeLeavingOnTheChosenDay() {
+    Itinerary choice = trip(MAD_LHR, LHR_BCN);
+    Leg nextDay = leg(GAMMA, 40, "MAD", "BCN", "2026-11-26T09:15:00Z", Legs.QUOTED_AT);
+    Itinerary cheaperTheNextDay = trip(pricedAt(nextDay, "120.00"));
+    Itinerary sameDay = toBarcelona(GAMMA, 11, "180.00");
+    reader.with(choice, cheaperTheNextDay, sameDay);
+    down(BETA);
+    sells(offer(MAD_LHR, ALPHA, "100.00"));
+    sells(offer(nextDay, GAMMA, "120.00"));
+    Leg confirmed = offer(sameDay.legs().getFirst(), GAMMA, "180.00");
+    sells(confirmed);
+
+    RepriceResult result = service().reprice(choice.id());
+
+    assertThat(result).isEqualTo(new RepriceResult.Alternative(trip(confirmed)));
+    assertThat(asked).doesNotContain(new Quote(GAMMA, nextDay.key()));
+  }
+
+  @Test
+  void confirmsNothingWhenOnlyAnotherDayHasAConfirmableTrip() {
+    Itinerary choice = trip(MAD_LHR, LHR_BCN);
+    Leg nextDay = leg(GAMMA, 40, "MAD", "BCN", "2026-11-26T09:15:00Z", Legs.QUOTED_AT);
+    reader.with(choice, trip(pricedAt(nextDay, "120.00")));
+    down(BETA);
+    sells(offer(MAD_LHR, ALPHA, "100.00"));
+    sells(offer(nextDay, GAMMA, "120.00"));
+
+    RepriceResult result = service().reprice(choice.id());
+
+    assertThat(result).isEqualTo(new RepriceResult.Unconfirmable());
+    assertThat(repository.updated()).isEmpty();
+  }
+
+  @Test
+  void takesTheChosenDayAtTheOriginNotInUtc() {
+    Leg lateFromNewYork = leg(BETA, 50, "JFK", "MAD", "2026-11-25T22:00:00-05:00", Legs.QUOTED_AT);
+    Itinerary choice = trip(lateFromNewYork);
+    Leg sameEvening = leg(GAMMA, 51, "JFK", "MAD", "2026-11-25T23:30:00-05:00", Legs.QUOTED_AT);
+    Leg nextMorning = leg(GAMMA, 52, "JFK", "MAD", "2026-11-26T06:00:00-05:00", Legs.QUOTED_AT);
+    reader.with(
+        choice, trip(pricedAt(sameEvening, "300.00")), trip(pricedAt(nextMorning, "200.00")));
+    down(BETA);
+    Leg confirmed = offer(sameEvening, GAMMA, "300.00");
+    sells(confirmed);
+    sells(offer(nextMorning, GAMMA, "200.00"));
+
+    RepriceResult result = service().reprice(choice.id());
+
+    assertThat(result).isEqualTo(new RepriceResult.Alternative(trip(confirmed)));
   }
 
   /**

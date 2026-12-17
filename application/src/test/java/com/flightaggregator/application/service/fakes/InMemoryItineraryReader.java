@@ -32,16 +32,16 @@ public final class InMemoryItineraryReader implements ItineraryReader {
   }
 
   /**
-   * The first page by price of the itineraries departing after {@code now} that match the origin
-   * and destination asked for; ties keep the order they were given in. Any other filter, order or
-   * seek position fails the test.
+   * The first page by price of the itineraries departing after {@code now} that match the origin,
+   * destination and day asked for; ties keep the order they were given in. Any other filter, order
+   * or seek position fails the test.
    */
   @Override
   public StoredPage page(
       SearchCriteria criteria, Optional<SeekPosition> after, int limit, Instant now) {
     if (criteria.sort() != SortOrder.PRICE
-        || criteria.maxPrice().isPresent()
-        || criteria.carrier().isPresent()
+        || criteria.filters().maxPrice().isPresent()
+        || criteria.filters().carrier().isPresent()
         || after.isPresent()) {
       throw new UnsupportedOperationException(
           "This fake reads only first pages by route: " + criteria);
@@ -49,10 +49,22 @@ public final class InMemoryItineraryReader implements ItineraryReader {
     List<Itinerary> page =
         itineraries.stream()
             .filter(itinerary -> itinerary.isSellable(now))
-            .filter(itinerary -> criteria.origin().map(itinerary.origin()::equals).orElse(true))
             .filter(
                 itinerary ->
-                    criteria.destination().map(itinerary.destination()::equals).orElse(true))
+                    criteria.filters().origin().map(itinerary.origin()::equals).orElse(true))
+            .filter(
+                itinerary ->
+                    criteria
+                        .filters()
+                        .destination()
+                        .map(itinerary.destination()::equals)
+                        .orElse(true))
+            .filter(
+                itinerary ->
+                    criteria
+                        .departureDate()
+                        .map(itinerary.departure().toLocalDate()::equals)
+                        .orElse(true))
             .sorted(Comparator.comparing(Itinerary::price))
             .limit(limit)
             .toList();

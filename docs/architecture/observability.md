@@ -61,7 +61,7 @@ Prometheus evaluates `deploy/prometheus/rules/ingestion.rules.yaml` every 15 s. 
 | Alert | Fires when | At once or after |
 |---|---|---|
 | `IngestionFailing` | `max(ingestion_consecutive_failures) >= 3`: three failed runs in a row, 90 minutes at the 30-minute cadence (spec §6.5) | at once |
-| `PartitionHorizonShort` | `max(ingestion_partitions_days_ahead) < 34`: three days of runs missed; 37 just after a run (spec §4.3) | at once |
+| `PartitionHorizonShort` | `max(ingestion_partitions_days_ahead) < 94`: three days of runs missed; 97 just after a run (spec §4.3) | at once |
 | `RowsInDefaultPartition` | `max(ingestion_partitions_default_rows) > 0`: a departure day with no partition (spec §4.3) | at once |
 | `ProviderDataStale` | `min by (provider) (ingestion_provider_last_fresh_seconds) > 5400`: a provider's newest data older than three cadences (plan 7, Q3-A) | at once |
 | each of them but `RowsInDefaultPartition`, with the label `gauge: unknown` | the gauge reads `NaN` on every instance, or no instance reports it | after 15 minutes |
@@ -84,8 +84,8 @@ One dashboard, "Flight aggregator" (uid `flight-aggregator`), provisioned from `
 | Ingestion | runs in the last hour by outcome; run duration against the 30-minute cadence; failed runs in a row |
 | Cache hit ratio | hits over all lookups of the search cache in the last hour, errors included |
 | Discarded records | records discarded in the last hour, by provider and reason |
-| Partitions | days ahead, red below 34; rows in `DEFAULT`, red from 1 |
-| HTTP requests | the search's and the re-price's requests per second by outcome, client errors orange and server errors red; their mean and maximum latency, dashed, on the right axis (Spring's `http.server.requests`; admin calls and health checks left out) |
+| Partitions | days ahead, red below 94; rows in `DEFAULT`, red from 1 |
+| HTTP requests | the search's, the price calendar's and the re-price's requests per second by outcome, client errors orange and server errors red; their mean and maximum latency, dashed, on the right axis (Spring's `http.server.requests`; admin calls and health checks left out) |
 | Alerts | Prometheus's rules and their state, healthy ones as Normal: each alert's rule on its value and its `gauge: unknown` rule, as on Prometheus's alerts page |
 | Logs | the application's lines from Loki, newest first; a line's details hold **View trace** |
 

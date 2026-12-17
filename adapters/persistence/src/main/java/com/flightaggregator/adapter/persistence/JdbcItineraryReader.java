@@ -1,18 +1,24 @@
 package com.flightaggregator.adapter.persistence;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.toMap;
 
 import com.flightaggregator.application.port.in.InventoryUnavailableException;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SeekPosition;
+import com.flightaggregator.application.port.out.DailyLowestPrices;
 import com.flightaggregator.application.port.out.InventoryState;
 import com.flightaggregator.application.port.out.ItineraryReader;
 import com.flightaggregator.application.port.out.StoredPage;
 import com.flightaggregator.domain.Itinerary;
 import com.flightaggregator.domain.ItineraryId;
+import com.flightaggregator.domain.Money;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -29,7 +35,7 @@ import tools.jackson.core.json.JsonFactory;
  * TRUNCATE} waits for, past 2 s; a read cut by it fails with the port's {@link
  * InventoryUnavailableException}. Every table name comes from {@link Slot}.
  */
-public final class JdbcItineraryReader implements ItineraryReader {
+public final class JdbcItineraryReader implements ItineraryReader, DailyLowestPrices {
 
   private final BoundedSnapshot snapshot;
   private final JdbcClient jdbc;
@@ -63,6 +69,34 @@ public final class JdbcItineraryReader implements ItineraryReader {
           return new StoredPage(
               active.state().generation(),
               jdbc.sql(query.sql()).params(query.parameters()).query(this::itinerary).list());
+        });
+  }
+
+  @Override
+  public Map<LocalDate, Money> lowestPrices(
+      SearchFilters filters, LocalDate first, LocalDate last, Instant now) {
+    return snapshot.read(
+        () -> {
+          Condition where =
+              FilterConditions.of(filters, now).and(FilterConditions.departingBetween(first, last));
+          return jdbc
+              .sql(
+                  "SELECT "
+                      + FilterConditions.LOCAL_DEPARTURE_DAY
+                      + " AS day, min(price) AS lowest FROM "
+                      + publication.read().slot().table()
+                      + " WHERE "
+                      + where.sql()
+                      + " GROUP BY 1")
+              .params(where.values())
+              .query(
+                  (rs, row) ->
+                      Map.entry(
+                          rs.getObject("day", LocalDate.class),
+                          new Money(rs.getBigDecimal("lowest"))))
+              .list()
+              .stream()
+              .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
         });
   }
 

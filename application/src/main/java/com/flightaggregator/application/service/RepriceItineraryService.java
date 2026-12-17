@@ -4,6 +4,7 @@ import com.flightaggregator.application.port.in.RepriceItinerary;
 import com.flightaggregator.application.port.in.RepriceResult;
 import com.flightaggregator.application.port.in.RepriceSettings;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.application.port.out.Clock;
 import com.flightaggregator.application.port.out.FlightProvider;
@@ -105,19 +106,21 @@ public final class RepriceItineraryService implements RepriceItinerary {
   }
 
   /**
-   * Up to {@code maxAlternatives} itineraries of the choice's origin and destination, the cheapest
-   * first, the choice left out.
+   * Up to {@code maxAlternatives} itineraries of the choice's origin, destination and local
+   * departure day, the cheapest first, the choice left out.
    */
   private List<Itinerary> alternativesTo(Itinerary choice, Instant startedAt) {
-    SearchCriteria sameRoute =
+    SearchCriteria sameRouteAndDay =
         new SearchCriteria(
-            Optional.of(choice.origin()),
-            Optional.of(choice.destination()),
-            Optional.empty(),
-            Optional.empty(),
+            new SearchFilters(
+                Optional.of(choice.origin()),
+                Optional.of(choice.destination()),
+                Optional.empty(),
+                Optional.empty()),
+            Optional.of(choice.departure().toLocalDate()),
             SortOrder.PRICE);
     return reader
-        .page(sameRoute, Optional.empty(), settings.maxAlternatives() + 1, startedAt)
+        .page(sameRouteAndDay, Optional.empty(), settings.maxAlternatives() + 1, startedAt)
         .itineraries()
         .stream()
         .filter(itinerary -> !itinerary.id().equals(choice.id()))

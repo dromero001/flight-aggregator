@@ -96,6 +96,9 @@ rate-limit:
     reprice:
       requests: 10
       window: PT1M
+    calendar:
+      requests: 60
+      window: PT1M
 
 ingestion:
   # A run that would build more itineraries publishes nothing (R7).

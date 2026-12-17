@@ -20,7 +20,8 @@ class RateLimitServiceTest {
   private static final Map<RateLimitedAction, RateLimit> LIMITS =
       Map.of(
           RateLimitedAction.SEARCH, new RateLimit(3, Duration.ofMinutes(1)),
-          RateLimitedAction.REPRICE, new RateLimit(2, Duration.ofMinutes(1)));
+          RateLimitedAction.REPRICE, new RateLimit(2, Duration.ofMinutes(1)),
+          RateLimitedAction.CALENDAR, new RateLimit(3, Duration.ofMinutes(1)));
 
   private final InMemoryRequestCounter counter = new InMemoryRequestCounter();
   private final RateLimitService limits = new RateLimitService(counter, LIMITS);
@@ -37,7 +38,8 @@ class RateLimitServiceTest {
 
     assertThatIllegalArgumentException()
         .isThrownBy(() -> new RateLimitService(counter, searchOnly))
-        .withMessage("Every rate-limited action needs a limit; none is set for [REPRICE]");
+        .withMessage(
+            "Every rate-limited action needs a limit; none is set for [REPRICE, CALENDAR]");
   }
 
   @Test

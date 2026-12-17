@@ -183,11 +183,11 @@ class IngestionEndToEndTest {
   }
 
   /**
-   * The production wiring keeps day partitions from the run's day to 37 days ahead (§4.3): the
-   * 30-day horizon plus 7 days, should runs fail. Read from the published slot, by its own day.
+   * The production wiring keeps day partitions from the run's day to 97 days ahead (§4.3): the
+   * 90-day horizon plus 7 days, should runs fail. Read from the published slot, by its own day.
    */
   @Test
-  void partitionsThirtySevenDaysAheadOfTheRunsDay() {
+  void partitionsNinetySevenDaysAheadOfTheRunsDay() {
     // Earlier tests' partitions stay in the slots; without them, the last one is this run's.
     for (String slot : List.of("itinerary_a", "itinerary_b")) {
       jdbc.sql(
@@ -224,7 +224,7 @@ class IngestionEndToEndTest {
             "itinerary_"
                 + slot
                 + "_"
-                + runDay.plusDays(37).format(DateTimeFormatter.BASIC_ISO_DATE));
+                + runDay.plusDays(97).format(DateTimeFormatter.BASIC_ISO_DATE));
   }
 
   /** Beta's page fails its three attempts: two retries, counted under Beta alone (§6.10). */

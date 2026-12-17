@@ -9,13 +9,19 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -39,6 +45,8 @@ class GrafanaProvisioningTest {
 
   /** Mounted by compose where the dashboards' provider reads them. */
   private static final String DASHBOARDS = "../deploy/grafana/dashboards";
+
+  private static final String INGESTION_RULES = "../deploy/prometheus/rules/ingestion.rules.yaml";
 
   /** The dashboard, by the fixed uid its file sets. */
   private static final String DASHBOARD = "/api/dashboards/uid/flight-aggregator";
@@ -279,7 +287,7 @@ class GrafanaProvisioningTest {
    * admin calls.
    */
   @Test
-  void showsTheSearchAndRepriceRequests() throws IOException, InterruptedException {
+  void showsThePublicRequests() throws IOException, InterruptedException {
     List<String> expressions =
         panel("HTTP requests")
             .path("targets")
@@ -290,8 +298,29 @@ class GrafanaProvisioningTest {
     assertThat(expressions)
         .isNotEmpty()
         .allSatisfy(
-            expression ->
-                assertThat(expression).contains("{uri=~\"/api/itineraries(/.+/reprice)?\"}"));
+            expression -> {
+              List<String> patterns =
+                  Pattern.compile("uri=~\"([^\"]+)\"")
+                      .matcher(expression)
+                      .results()
+                      .map(match -> match.group(1))
+                      .toList();
+              assertThat(patterns).as(expression).isNotEmpty();
+              patterns.forEach(
+                  pattern ->
+                      assertThat(
+                              Stream.of(
+                                  "/api/itineraries",
+                                  "/api/itineraries/calendar",
+                                  "/api/itineraries/{id}/reprice",
+                                  "/api/admin/status",
+                                  "/health"))
+                          .filteredOn(uri -> uri.matches(pattern))
+                          .containsExactly(
+                              "/api/itineraries",
+                              "/api/itineraries/calendar",
+                              "/api/itineraries/{id}/reprice"));
+            });
     assertThat(expressions).anySatisfy(expression -> assertThat(expression).contains("outcome"));
     assertThat(
             expressions.stream()
@@ -359,21 +388,38 @@ class GrafanaProvisioningTest {
     }
   }
 
+  @Test
+  void showsThePartitionHorizonRedWhereItsAlertFires() throws IOException, InterruptedException {
+    Matcher rule =
+        Pattern.compile("max\\(ingestion_partitions_days_ahead\\) < (\\d+)")
+            .matcher(Files.readString(Path.of(INGESTION_RULES)));
+    assertThat(rule.find()).as("PartitionHorizonShort's threshold").isTrue();
+
+    JsonNode steps = override(panel("Partitions"), "A", "thresholds").orElseThrow().path("steps");
+
+    assertThat(steps.valueStream().map(step -> step.path("color").asString()).toList())
+        .containsExactly("red", "green");
+    assertThat(steps.get(1).path("value").asInt()).isEqualTo(Integer.parseInt(rule.group(1)));
+  }
+
   /** A stat tile that shows a gauge: its panel, its query and its colour when unknown. */
   private record GaugeTile(String panel, String refId, String unknownColour) {}
 
   /** The value mappings of a panel's query: an override of its refId's, or the panel's own. */
   private static JsonNode mappings(JsonNode panel, String refId) {
+    return override(panel, refId, "mappings").orElse(panel.at("/fieldConfig/defaults/mappings"));
+  }
+
+  private static Optional<JsonNode> override(JsonNode panel, String refId, String property) {
     return panel
         .at("/fieldConfig/overrides")
         .valueStream()
-        .filter(override -> override.at("/matcher/id").asString("").equals("byFrameRefID"))
-        .filter(override -> override.at("/matcher/options").asString("").equals(refId))
-        .flatMap(override -> override.path("properties").valueStream())
-        .filter(property -> property.path("id").asString("").equals("mappings"))
-        .map(property -> property.path("value"))
-        .findFirst()
-        .orElse(panel.at("/fieldConfig/defaults/mappings"));
+        .filter(rule -> rule.at("/matcher/id").asString("").equals("byFrameRefID"))
+        .filter(rule -> rule.at("/matcher/options").asString("").equals(refId))
+        .flatMap(rule -> rule.path("properties").valueStream())
+        .filter(candidate -> candidate.path("id").asString("").equals(property))
+        .map(candidate -> candidate.path("value"))
+        .findFirst();
   }
 
   /** What a mapping list shows for NaN and for no value: its text and colour, empty if neither. */

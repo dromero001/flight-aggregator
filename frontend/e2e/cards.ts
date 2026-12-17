@@ -56,3 +56,20 @@ export async function shownTimes(page: Page): Promise<{ departure: number; arriv
     }),
   );
 }
+
+async function shownDepartureDays(page: Page): Promise<string[]> {
+  const cards = await page.getByRole('article').all();
+  return Promise.all(
+    cards.map(async (card) =>
+      ((await card.locator('time').first().getAttribute('datetime')) ?? '').slice(0, 10),
+    ),
+  );
+}
+
+export async function expectEveryCardOn(page: Page, day: string): Promise<void> {
+  await expect
+    .poll(async () => [...new Set(await shownDepartureDays(page))], {
+      message: `every card should leave on ${day}`,
+    })
+    .toEqual([day]);
+}

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectEveryCardFrom, shownPrices, shownTimes } from './cards.js';
+import { expectEveryCardFrom, expectEveryCardOn, shownPrices, shownTimes } from './cards.js';
+import { dayFromToday } from './days.js';
 
 function isNonDecreasing(values: number[]): boolean {
   return values.every((value, index) => index === 0 || values[index - 1] <= value);
@@ -58,6 +59,48 @@ test('filters by origin and keeps the search in the URL', async ({ page }) => {
   await page.goForward();
   await expect(page.getByLabel('From')).toHaveValue('MAD');
   await expectEveryCardFrom(page, 'MAD');
+});
+
+test('searches a departure date and another day from the prices around it', async ({ page }) => {
+  const day = dayFromToday(10);
+  await page.goto('/');
+
+  await page.getByLabel('From').fill('MAD');
+  await page.getByLabel('Date').fill(day);
+  await page.getByRole('button', { name: 'Search' }).click();
+
+  await expect(page).toHaveURL(new RegExp(`departureDate=${day}`));
+  await expectEveryCardOn(page, day);
+  const strip = page.getByRole('navigation', { name: 'Prices by day' });
+  await expect(strip.getByRole('listitem')).toHaveCount(7);
+
+  await strip.locator('button:not([aria-current])').first().click();
+  await expect(page).not.toHaveURL(new RegExp(`departureDate=${day}`));
+  const picked = new URL(page.url()).searchParams.get('departureDate') ?? '';
+  await expectEveryCardOn(page, picked);
+  await expect(strip.locator('[aria-current="date"]')).toHaveCount(1);
+});
+
+test('explains a departure date it cannot search, typed in the form', async ({ page }) => {
+  const dated: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('departureDate=') || request.url().includes('firstDate=')) {
+      dated.push(request.url());
+    }
+  });
+  await page.goto('/?origin=MAD');
+  await expect(page.getByText(/^Showing \d+ flights?$/)).toBeVisible();
+
+  await page.getByLabel('Date').fill(dayFromToday(90));
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(
+    page.getByText('We can only show flights from today to 3 months ahead'),
+  ).toBeVisible();
+
+  await page.getByLabel('Date').fill(dayFromToday(-1));
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('Choose today or a later date')).toBeVisible();
+  expect(dated).toEqual([]);
 });
 
 test('sorts by departure and by duration', async ({ page }) => {

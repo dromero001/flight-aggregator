@@ -56,26 +56,31 @@ public final class SearchController {
               schema = @Schema(implementation = ProblemDetail.class)))
   SearchResponse search(
       @Parameter(
-              description = "The airport the trip departs from: a three-letter code, in any case",
-              schema = @Schema(pattern = SearchParameters.AIRPORT))
+              description = QueryParameters.ORIGIN_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AIRPORT))
           @RequestParam(name = "origin", required = false)
           String origin,
       @Parameter(
-              description = "The airport the trip arrives at: a three-letter code, in any case",
-              schema = @Schema(pattern = SearchParameters.AIRPORT))
+              description = QueryParameters.DESTINATION_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AIRPORT))
           @RequestParam(name = "destination", required = false)
           String destination,
       @Parameter(
-              description = "The highest final price in euros, inclusive, above 0",
-              schema = @Schema(pattern = SearchParameters.AMOUNT))
+              description = QueryParameters.MAX_PRICE_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.AMOUNT))
           @RequestParam(name = "maxPrice", required = false)
           String maxPrice,
       @Parameter(
-              description =
-                  "The airline that operates every leg: a two-character code, in any case",
-              schema = @Schema(pattern = SearchParameters.CARRIER))
+              description = QueryParameters.CARRIER_DESCRIPTION,
+              schema = @Schema(pattern = QueryParameters.CARRIER))
           @RequestParam(name = "carrier", required = false)
           String carrier,
+      @Parameter(
+              description =
+                  "The day the trip departs, in its origin airport's local time: an ISO date",
+              schema = @Schema(type = "string", format = "date", pattern = QueryParameters.DATE))
+          @RequestParam(name = "departureDate", required = false)
+          String departureDate,
       @Parameter(
               description = "The order of the results",
               schema =
@@ -107,7 +112,8 @@ public final class SearchController {
       HttpServletRequest request) {
     SearchParameters.refuseUnknown(request.getParameterMap().keySet());
     SearchParameters parameters =
-        new SearchParameters(origin, destination, carrier, maxPrice, sort, limit, cursor);
+        new SearchParameters(
+            origin, destination, carrier, maxPrice, departureDate, sort, limit, cursor);
     return SearchResponse.of(search.search(parameters.toQuery()));
   }
 }

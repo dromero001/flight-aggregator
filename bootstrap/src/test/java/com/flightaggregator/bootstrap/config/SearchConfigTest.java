@@ -3,6 +3,7 @@ package com.flightaggregator.bootstrap.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchItineraries;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SearchQuery;
@@ -47,10 +48,8 @@ class SearchConfigTest {
   private static final SearchQuery FROM_MADRID =
       new SearchQuery(
           new SearchCriteria(
-              Optional.of(MADRID),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty(),
+              new SearchFilters(
+                  Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
               SortOrder.PRICE),
           20,
           Optional.empty());

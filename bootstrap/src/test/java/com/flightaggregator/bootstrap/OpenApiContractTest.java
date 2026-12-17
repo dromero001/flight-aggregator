@@ -222,6 +222,10 @@ class OpenApiContractTest {
           new Response("/api/itineraries", "get", "400", PROBLEM, false),
           new Response("/api/itineraries", "get", "429", PROBLEM, true),
           new Response("/api/itineraries", "get", "503", PROBLEM, true),
+          new Response("/api/itineraries/calendar", "get", "200", "DayPriceResponse[]", false),
+          new Response("/api/itineraries/calendar", "get", "400", PROBLEM, false),
+          new Response("/api/itineraries/calendar", "get", "429", PROBLEM, true),
+          new Response("/api/itineraries/calendar", "get", "503", PROBLEM, true),
           new Response("/api/itineraries/{id}/reprice", "post", "200", "RepriceResponse", false),
           new Response("/api/itineraries/{id}/reprice", "post", "400", PROBLEM, false),
           new Response("/api/itineraries/{id}/reprice", "post", "404", PROBLEM, false),
@@ -285,8 +289,13 @@ class OpenApiContractTest {
       }
       default -> {
         assertThat(response.path("content").propertyNames()).containsExactly("application/json");
-        assertThat(response.at("/content/application~1json/schema/$ref").asString())
-            .isEqualTo("#/components/schemas/" + expected.body());
+        JsonNode schema = response.at("/content/application~1json/schema");
+        if (expected.body().endsWith("[]")) {
+          assertThat(schema.path("type").asString()).isEqualTo("array");
+          schema = schema.path("items");
+        }
+        assertThat(schema.path("$ref").asString())
+            .isEqualTo("#/components/schemas/" + expected.body().replace("[]", ""));
       }
     }
     JsonNode retryAfter = response.at("/headers/Retry-After");
@@ -334,6 +343,7 @@ class OpenApiContractTest {
     assertThat(contract().path("paths").propertyNames())
         .containsExactlyInAnyOrder(
             "/api/itineraries",
+            "/api/itineraries/calendar",
             "/api/itineraries/{id}/reprice",
             "/api/admin/status",
             "/api/admin/ingestions");
@@ -366,6 +376,22 @@ class OpenApiContractTest {
         .containsExactlyElementsOf(admin ? List.of("bearer") : List.of());
   }
 
+  @Test
+  void documentsTheCalendarsParameters() throws Exception {
+    Map<String, JsonNode> parameters = new LinkedHashMap<>();
+    contract()
+        .at("/paths/~1api~1itineraries~1calendar/get/parameters")
+        .forEach(parameter -> parameters.put(parameter.path("name").asString(), parameter));
+
+    assertThat(parameters)
+        .containsOnlyKeys("origin", "destination", "maxPrice", "carrier", "firstDate");
+    assertThat(parameters.get("firstDate").path("required").asBoolean()).isTrue();
+    assertThat(schema(parameters, "firstDate", "format")).isEqualTo("date");
+    assertThat(schema(parameters, "origin", "pattern")).isEqualTo("^[A-Za-z]{3}$");
+    assertThat(schema(parameters, "maxPrice", "pattern"))
+        .isEqualTo("^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$");
+  }
+
   /**
    * Each parameter as the search reads it (§4, §5.4, Q9), so the dashboard's types and checks
    * follow the API: all optional, the codes and the amount by their patterns, the sort orders and
@@ -380,7 +406,14 @@ class OpenApiContractTest {
 
     assertThat(parameters)
         .containsOnlyKeys(
-            "origin", "destination", "maxPrice", "carrier", "sort", "limit", "cursor");
+            "origin",
+            "destination",
+            "maxPrice",
+            "carrier",
+            "departureDate",
+            "sort",
+            "limit",
+            "cursor");
     assertThat(parameters.values())
         .allSatisfy(parameter -> assertThat(parameter.path("required").asBoolean()).isFalse());
     assertThat(schema(parameters, "origin", "pattern")).isEqualTo("^[A-Za-z]{3}$");
@@ -388,6 +421,9 @@ class OpenApiContractTest {
     assertThat(schema(parameters, "carrier", "pattern")).isEqualTo("^[A-Za-z0-9]{2}$");
     assertThat(schema(parameters, "maxPrice", "pattern"))
         .isEqualTo("^(?!0+(\\.0{1,2})?$)[0-9]{1,9}(\\.[0-9]{1,2})?$");
+    assertThat(schema(parameters, "departureDate", "format")).isEqualTo("date");
+    assertThat(schema(parameters, "departureDate", "pattern"))
+        .isEqualTo("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
     assertThat(parameters.get("sort").at("/schema/enum").valueStream().map(JsonNode::asString))
         .containsExactly("price", "departure", "duration");
     assertThat(schema(parameters, "sort", "default")).isEqualTo("price");

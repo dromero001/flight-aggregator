@@ -3,6 +3,8 @@ package com.flightaggregator.bootstrap.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.flightaggregator.bootstrap.AggregatorTest;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -33,6 +35,16 @@ class PublicAccessOverHttpTest {
   void anAnonymousSearchIsAnswered() {
     assertThat(http.getForEntity("/api/itineraries", String.class).getStatusCode())
         .isEqualTo(HttpStatus.OK);
+  }
+
+  @Test
+  void anAnonymousCalendarIsAnswered() {
+    ResponseEntity<String> week =
+        http.getForEntity("/api/itineraries/calendar?firstDate=2020-01-01", String.class);
+
+    assertThat(week.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(JsonPath.<List<String>>read(week.getBody(), "$[*].date")).hasSize(7);
+    assertThat(JsonPath.<List<Object>>read(week.getBody(), "$[*].lowestPrice")).isEmpty();
   }
 
   /** Swagger UI (plan 5's extra E2) opens without a token, to browse and try the API. */

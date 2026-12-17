@@ -15,6 +15,7 @@ import com.flightaggregator.adapter.persistence.support.ItinerarySlots.Published
 import com.flightaggregator.adapter.persistence.support.OneSession;
 import com.flightaggregator.adapter.persistence.support.PostgresTestDatabase;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.out.Publication;
 import com.flightaggregator.application.port.out.StoreOutcome;
@@ -166,9 +167,7 @@ class JdbcItineraryRepositoryUpdateTest {
 
   /** The ids of every itinerary, by duration, read one keyset page of one at a time. */
   private List<UUID> idsByDurationOnePerPage() {
-    SearchCriteria everything =
-        new SearchCriteria(
-            Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), DURATION);
+    SearchCriteria everything = new SearchCriteria(SearchFilters.NONE, DURATION);
     List<UUID> ids = new ArrayList<>();
     Optional<SeekPosition> after = Optional.empty();
     for (int pages = 0; pages < 10; pages++) {

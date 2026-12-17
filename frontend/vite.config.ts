@@ -12,5 +12,6 @@ export default defineConfig({
     exclude: ['**/node_modules/**', 'e2e/**/*.spec.ts'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    env: { TZ: 'Europe/Madrid' },
   },
 });

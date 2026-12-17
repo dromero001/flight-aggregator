@@ -38,7 +38,7 @@ Search reads `itinerary_a` or `itinerary_b`, whichever `inventory_publication.ac
 1. `SET LOCAL statement_timeout = '5min'`, so a statement that hangs fails the run (the `COPY` of every itinerary took about 15 s with six sort indexes per slot, plan 5 Task 13, and 23 to 28 s with twelve, as measured in "Running it" below), and `SET LOCAL lock_timeout = '60s'` for the next step only; every later lock waits 5 s at most, so a run fails rather than waiting for ever on a lock.
 2. `SELECT active_slot FROM inventory_publication FOR UPDATE`: the publication row stays locked until the run commits or rolls back. A second run at the same moment waits here, before it touches either slot, and fails after 60 s; it can never read the old active slot and truncate the new one after the first run's switch. A stale-route refresh holds the same row while it rewrites an origin's itineraries, which takes seconds, so a run that starts meanwhile waits for it here rather than failing at 5 s (Q9). A re-price's update in place (`updateInPlace`, one row of the active slot deleted and copied back) takes the same row `FOR SHARE NOWAIT`, with the same two timeouts: re-prices share the row, so they store side by side, and a run that starts meanwhile waits here for them. While a run holds the row, an update does not wait: it stores nothing, and the re-price still answers its live price; `reprice.store{outcome}` counts every update as `STORED`, `GONE` or `BUSY`, and each `BUSY` one is also a `WARN` line naming the itinerary.
 3. `TRUNCATE` the inactive slot, then drop its day partitions before today.
-4. Create the day partitions from today to today plus 37 (`CREATE TABLE IF NOT EXISTS ... PARTITION OF`). A slot is `PARTITION BY RANGE (departure)` with one partition per UTC day, defined once in `PartitionCalendar`, and a `DEFAULT` partition for any departure beyond them (§4.3). The truncate comes first because PostgreSQL refuses to create a partition while the default one holds rows in its range.
+4. Create the day partitions from today to today plus 97 (`CREATE TABLE IF NOT EXISTS ... PARTITION OF`). A slot is `PARTITION BY RANGE (departure)` with one partition per UTC day, defined once in `PartitionCalendar`, and a `DEFAULT` partition for any departure beyond them (§4.3). The truncate comes first because PostgreSQL refuses to create a partition while the default one holds rows in its range.
 5. `COPY` the itineraries in, as they are built.
 6. `ANALYZE` the slot (the parent, which samples every partition), so search never reads it without statistics.
 7. `UPDATE inventory_publication` to the new slot, with `generation + 1`. The `Publication` it returns states `partitionedUntil`, the instant the last day partition ends.
@@ -119,7 +119,7 @@ Metrics use low-cardinality tags only (`provider`, `reason`, `outcome`, `status`
 | `reprice.store{outcome}` | A re-price's update in place: `STORED`, `GONE` or `BUSY` (a run or a refresh held the inventory; also a `WARN` line), as in step 2 above |
 | `ingestion.itineraries` | Itineraries in the last publication |
 | `ingestion.partitions.default.rows` | Rows in the `DEFAULT` partition (should stay 0) |
-| `ingestion.partitions.days.ahead` | Whole days from now until the last day partition ends (37 just after a run) |
+| `ingestion.partitions.days.ahead` | Whole days from now until the last day partition ends (97 just after a run) |
 
 ## Running it
 

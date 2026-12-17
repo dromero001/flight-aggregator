@@ -9,7 +9,6 @@ import com.flightaggregator.adapter.persistence.JdbcOfferStore;
 import com.flightaggregator.application.port.out.AirportCatalogue;
 import com.flightaggregator.application.port.out.IngestionLock;
 import com.flightaggregator.application.port.out.IngestionStatusStore;
-import com.flightaggregator.application.port.out.ItineraryReader;
 import com.flightaggregator.application.port.out.ItineraryRepository;
 import com.flightaggregator.application.port.out.OfferStore;
 import com.flightaggregator.application.port.out.StoreTransactions;
@@ -33,8 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration(proxyBeanMethods = false)
 class PersistenceConfig {
 
-  /** Day partitions ahead of today: the 30-day horizon plus 7 days, should a run fail (§4.3). */
-  private static final int PARTITION_DAYS_AHEAD = 37;
+  /** Day partitions ahead of today: the 90-day horizon plus 7 days, should a run fail (§4.3). */
+  private static final int PARTITION_DAYS_AHEAD = 97;
 
   @Bean
   OfferStore offerStore(DataSourceTransactionManager transactions) {
@@ -54,7 +53,7 @@ class PersistenceConfig {
   }
 
   @Bean
-  ItineraryReader itineraryReader(DataSourceTransactionManager transactions, JsonMapper json) {
+  JdbcItineraryReader itineraryReader(DataSourceTransactionManager transactions, JsonMapper json) {
     return new JdbcItineraryReader(transactions, json.tokenStreamFactory());
   }
 

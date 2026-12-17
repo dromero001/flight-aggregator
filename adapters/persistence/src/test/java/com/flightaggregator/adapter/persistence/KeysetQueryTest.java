@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SeekPosition;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.domain.Airport;
@@ -13,6 +14,7 @@ import com.flightaggregator.domain.Money;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -44,10 +46,12 @@ class KeysetQueryTest {
   void buildsTheQueryOfEachSortWithEveryFilter(SortOrder sort, String key, Object seekValue) {
     SearchCriteria criteria =
         new SearchCriteria(
-            Optional.of(new Airport("MAD")),
-            Optional.of(new Airport("LHR")),
-            Optional.of(Money.euros("250.00")),
-            Optional.of(new Carrier("IB")),
+            new SearchFilters(
+                Optional.of(new Airport("MAD")),
+                Optional.of(new Airport("LHR")),
+                Optional.of(Money.euros("250.00")),
+                Optional.of(new Carrier("IB"))),
+            Optional.of(LocalDate.of(2026, 11, 25)),
             sort);
 
     KeysetQuery query =
@@ -57,7 +61,9 @@ class KeysetQueryTest {
     assertThat(query.sql())
         .isEqualTo(
             "SELECT legs FROM itinerary_b WHERE departure > ? AND origin = ? AND destination = ?"
-                + " AND price <= ? AND single_carrier = ? AND ("
+                + " AND price <= ? AND single_carrier = ?"
+                + " AND departure >= ? AND departure < ? AND CAST(departure AT TIME ZONE 'UTC'"
+                + " + departure_offset * INTERVAL '1 second' AS date) BETWEEN ? AND ? AND ("
                 + key
                 + ", id) > (?, ?) ORDER BY "
                 + key
@@ -69,6 +75,10 @@ class KeysetQueryTest {
             "LHR",
             new BigDecimal("250.00"),
             "IB",
+            OffsetDateTime.parse("2026-11-24T06:00:00Z"),
+            OffsetDateTime.parse("2026-11-26T18:00:00Z"),
+            LocalDate.of(2026, 11, 25),
+            LocalDate.of(2026, 11, 25),
             seekValue,
             ID,
             21);

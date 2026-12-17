@@ -46,10 +46,10 @@ public record GeneratorConfig(
   /** The parameters used by the mock providers, calibrated to about one million itineraries. */
   public static GeneratorConfig defaults() {
     long seed = 20261116L;
-    int windowDays = 30;
+    int windowDays = 90;
     int maxDailyFlightsPerHubRoute = 4;
     int maxDailyFlightsPerNonHubRoute = 2;
-    double operatingProbability = 0.345;
+    double operatingProbability = 0.231;
     double twoProviderShare = 0.25;
     double threeProviderShare = 0.10;
     double malformedShare = 0.01;

@@ -32,10 +32,10 @@ groups:
         annotations:
           summary: No instance has reported its failed ingestion runs for 15 minutes
 
-      # 37 days just after a run; 34 means three days of runs missed, with four of the seven spare
+      # 97 days just after a run; 94 means three days of runs missed, with four of the seven spare
       # days left (spec 4.3; Q4).
       - alert: PartitionHorizonShort
-        expr: max(ingestion_partitions_days_ahead) < 34
+        expr: max(ingestion_partitions_days_ahead) < 94
         for: 0m
         annotations:
           summary: The partitions reach only {{ $value }} days ahead

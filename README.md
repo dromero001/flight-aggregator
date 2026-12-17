@@ -58,7 +58,7 @@ One command starts the whole stack. These services are published, each on the lo
 | Prometheus | `http://localhost:9090` | Its alerts page and query screen |
 | Mock providers | `http://localhost:8081` | Alpha, Beta and Gamma |
 
-PostgreSQL, Valkey (the search's result cache, refresh claims and rate-limit counters), the OpenTelemetry Collector, Tempo, Loki and the aggregator's management port are reachable only inside compose's network. The aggregator (`bootstrap/Dockerfile`, `-Xmx512m`) ingests the providers at startup, then every 30 minutes, and publishes about one million itineraries into PostgreSQL. A run took 23.8 to 27.5 s with six sort indexes per slot ([plan 5 Task 13](docs/planning/progress/2026-11-15-search-api.md#task-13--evidence)), and 34.9 to 41.6 s with today's twelve, on a host shared with another stack ([plan 5's re-review fixes](docs/planning/progress/2026-11-15-search-api.md#end-of-plan-fix-round-1--re-review-fixes)). Its health is on `http://localhost:8080/health` and the search on `http://localhost:8080/api/itineraries`. Each client address may make 60 searches and 10 re-prices a minute; one more answers `429` with `Retry-After`, and the limits are the `rate-limit.actions.*` settings in `bootstrap/src/main/resources/application.yaml`. How a run works, and what each failure does: [Ingestion](docs/architecture/ingestion.md); the API: [Search API](docs/architecture/search-api.md).
+PostgreSQL, Valkey (the search's result cache, refresh claims and rate-limit counters), the OpenTelemetry Collector, Tempo, Loki and the aggregator's management port are reachable only inside compose's network. The aggregator (`bootstrap/Dockerfile`, `-Xmx512m`) ingests the providers at startup, then every 30 minutes, and publishes about one million itineraries into PostgreSQL. A run took 23.8 to 27.5 s with six sort indexes per slot ([plan 5 Task 13](docs/planning/progress/2026-11-15-search-api.md#task-13--evidence)), and 34.9 to 41.6 s with the twelve, on a host shared with another stack ([plan 5's re-review fixes](docs/planning/progress/2026-11-15-search-api.md#end-of-plan-fix-round-1--re-review-fixes)), and 44.8 s for the 90-day inventory of the date filter ([progress 2026-12-17](docs/planning/progress/2026-12-17-date-filter.md#measurements-on-the-90-day-inventory)). Its health is on `http://localhost:8080/health` and the search on `http://localhost:8080/api/itineraries`. Each client address may make 60 searches, 10 re-prices and 60 price calendars a minute; one more answers `429` with `Retry-After`, and the limits are the `rate-limit.actions.*` settings in `bootstrap/src/main/resources/application.yaml`. How a run works, and what each failure does: [Ingestion](docs/architecture/ingestion.md); the API: [Search API](docs/architecture/search-api.md).
 
 **The database password is a committed demo default too**, the same deliberate exception as the provider keys below (spec 6.6): `POSTGRES_PASSWORD` in the shell or a `.env` file overrides it. It protects only a database that no port exposes outside the compose network; in production it would be a secret injected at deploy time. PostgreSQL sets the password only when it creates its volume: to change it after the first start, remove the volume with `docker compose down -v` (which deletes the stored inventory) and start again.
 
@@ -66,7 +66,7 @@ A `providers.*` setting that names no setting (a misspelt `providers.download-ti
 
 ## Use the dashboard
 
-The same `docker compose up --build` serves the dashboard on `http://localhost:3000` (loopback only), from nginx, which proxies `/api/` to the aggregator. It shows flights once the first ingestion has published. The search is public: the four filters, the sort, "Load more", and a card that re-prices when opened. The provider-status screen is `http://localhost:3000/admin`: it sends you to Keycloak's login, where the realm's demo user `admin` with the password `demo-admin-password` signs in ([Admin access](#admin-access)). Screens, states, sign-in and tests: [Dashboard](docs/architecture/dashboard.md).
+The same `docker compose up --build` serves the dashboard on `http://localhost:3000` (loopback only), from nginx, which proxies `/api/` to the aggregator. It shows flights once the first ingestion has published. The search is public: the four filters and the departure date, with the lowest price of the days around it, the sort, "Load more", and a card that re-prices when opened. The provider-status screen is `http://localhost:3000/admin`: it sends you to Keycloak's login, where the realm's demo user `admin` with the password `demo-admin-password` signs in ([Admin access](#admin-access)). Screens, states, sign-in and tests: [Dashboard](docs/architecture/dashboard.md).
 
 The frontend is an npm project in `frontend/` (Node from `frontend/.nvmrc`), outside Gradle. In `frontend/`, after `npm ci`:
 
@@ -183,7 +183,7 @@ No latency may be negative, each minimum must not exceed its maximum, and both s
 
 ## Admin access
 
-Search and re-price are public. The admin side is OAuth2: the aggregator is a resource server that accepts JWTs signed by Keycloak (started by `docker compose up --build`, on `http://localhost:8180`, realm `flight-aggregator`, imported from [`deploy/keycloak/flight-aggregator-realm.json`](deploy/keycloak/flight-aggregator-realm.json)) and requires the realm role `ADMIN` in `realm_access.roles`. Public: `GET` and `HEAD /api/itineraries`, `POST /api/itineraries/{id}/reprice`, `GET /v3/api-docs`, Swagger UI (`GET /swagger-ui.html`, `/swagger-ui/**` and `/v3/api-docs/swagger-config`), `GET /health` (its status only; the components are shown to `ADMIN`), and `GET /.well-known/oauth-protected-resource` (Spring Security's own resource-server metadata, RFC 9728, which every `401`'s `WWW-Authenticate` header names; it holds no secret). Everything else, the admin endpoints `/api/admin/**` included, needs `ADMIN`.
+Search, the price calendar and re-price are public. The admin side is OAuth2: the aggregator is a resource server that accepts JWTs signed by Keycloak (started by `docker compose up --build`, on `http://localhost:8180`, realm `flight-aggregator`, imported from [`deploy/keycloak/flight-aggregator-realm.json`](deploy/keycloak/flight-aggregator-realm.json)) and requires the realm role `ADMIN` in `realm_access.roles`. Public: `GET` and `HEAD /api/itineraries`, `POST /api/itineraries/{id}/reprice`, `GET /v3/api-docs`, Swagger UI (`GET /swagger-ui.html`, `/swagger-ui/**` and `/v3/api-docs/swagger-config`), `GET /health` (its status only; the components are shown to `ADMIN`), and `GET /.well-known/oauth-protected-resource` (Spring Security's own resource-server metadata, RFC 9728, which every `401`'s `WWW-Authenticate` header names; it holds no secret). Everything else, the admin endpoints `/api/admin/**` included, needs `ADMIN`.
 
 The metrics are not on the API port: Actuator serves them on its management port, 8079, which only compose's network reaches and compose does not publish. Prometheus scrapes them there, and the team reads them in Grafana on `http://localhost:3001`, with no login.
 
@@ -248,7 +248,7 @@ The way back works too: **Related logs** on a trace, or on any of its spans, ope
 
 The token for the admin call is in [Admin access](#admin-access). On CI, the startup run took 86 s and a manual one 78 s ([progress](docs/planning/progress/2026-11-15-observability-and-delivery.md#final-review--fix-round-frontend-and-docs)).
 
-**The "Flight aggregator" dashboard** has ten panels. Seven show the metrics the spec promises: provider calls, circuit breakers, data freshness, ingestion, cache hit ratio, discarded records and partitions. Three more show the search's and re-price's HTTP requests, the alert rules in every state, and the application's log lines, where a line's details hold **View trace**. What each panel shows: [Observability, the dashboard](docs/architecture/observability.md#the-dashboard).
+**The "Flight aggregator" dashboard** has ten panels. Seven show the metrics the spec promises: provider calls, circuit breakers, data freshness, ingestion, cache hit ratio, discarded records and partitions. Three more show the search's, the price calendar's and re-price's HTTP requests, the alert rules in every state, and the application's log lines, where a line's details hold **View trace**. What each panel shows: [Observability, the dashboard](docs/architecture/observability.md#the-dashboard).
 
 The pipeline, the alert rules, the dashboard's panels, what is not collected and how each part is tested: [Observability](docs/architecture/observability.md).
 
@@ -279,6 +279,7 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   - [5 — Search API](docs/planning/plans/2026-11-15-search-api.md)
   - [6 — Dashboard](docs/planning/plans/2026-11-15-dashboard.md)
   - [7 — Observability and delivery](docs/planning/plans/2026-11-15-observability-and-delivery.md)
+  - [Date filter and a 3-month horizon](docs/planning/plans/2026-12-17-date-filter.md) (after delivery)
 - [Increments](docs/planning/increments.md): each plan and delivery group with its tag, first and closing commit, review verdicts and CI run
 - [Continuation point](docs/planning/continuation.md): what is in flight and what comes next, for a session that takes over
 - [Extras backlog](docs/planning/extras-backlog.md): extras proposed during plans 5, 6 and 7 and on delivery day: those built later in G1 to G4a, those still out with their reasons, and the Minors the reviews deferred
@@ -290,6 +291,7 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   - [2026-11-15, plan 6 (dashboard)](docs/planning/progress/2026-11-15-dashboard.md)
   - [2026-11-15, plan 7 (observability and delivery)](docs/planning/progress/2026-11-15-observability-and-delivery.md)
   - [2026-11-16, E9: the clean-clone check on Windows](docs/planning/progress/e9-windows-check.md)
+  - [2026-12-17, the date filter](docs/planning/progress/2026-12-17-date-filter.md)
 
 ### 3. AI usage — how the agent was steered
 - [How this project uses AI](docs/ai/README.md): the process, the skills, plugins and hooks, and why each one
@@ -304,3 +306,5 @@ The pipeline, the alert rules, the dashboard's panels, what is not collected and
   7. [Plans, a review protocol and the foundations run](docs/ai/sessions/07-plans-review-protocol-and-foundations.md)
   8. [The domain plan, its review and its run](docs/ai/sessions/08-domain-plan-and-run.md)
   9. [Lost sessions, recovery, and the plans to the delivery](docs/ai/sessions/09-lost-sessions-and-recovery.md)
+  10. [An assumption recorded but never verified: no date filter](docs/ai/sessions/10-unverified-date-filter-assumption.md)
+  11. [A departure date filter and a 3-month horizon](docs/ai/sessions/11-date-filter.md)

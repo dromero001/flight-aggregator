@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.flightaggregator.adapter.persistence.support.ValkeyImage;
 import com.flightaggregator.application.port.in.SearchCriteria;
+import com.flightaggregator.application.port.in.SearchFilters;
 import com.flightaggregator.application.port.in.SearchPage;
 import com.flightaggregator.application.port.in.SortOrder;
 import com.flightaggregator.application.port.out.RefreshCoordination;
@@ -45,10 +46,8 @@ class ValkeyConfigTest {
       new SearchKey(
           1,
           new SearchCriteria(
-              Optional.of(MADRID),
-              Optional.empty(),
-              Optional.empty(),
-              Optional.empty(),
+              new SearchFilters(
+                  Optional.of(MADRID), Optional.empty(), Optional.empty(), Optional.empty()),
               SortOrder.PRICE),
           20);
 

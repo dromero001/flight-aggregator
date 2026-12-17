@@ -32,11 +32,11 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-@WebMvcTest({SearchController.class, RepriceController.class})
+@WebMvcTest({SearchController.class, RepriceController.class, PriceCalendarController.class})
 @Import(RateLimitInterceptorTest.Limited.class)
 class RateLimitInterceptorTest {
 
-  /** Both endpoints over test doubles, behind the interceptor as the application registers it. */
+  /** The endpoints over test doubles, behind the interceptor as the application registers it. */
   @TestConfiguration(proxyBeanMethods = false)
   static class Limited {
 
@@ -48,6 +48,11 @@ class RateLimitInterceptorTest {
     @Bean
     RecordingReprice reprice() {
       return new RecordingReprice();
+    }
+
+    @Bean
+    RecordingCalendar calendar() {
+      return new RecordingCalendar();
     }
 
     @Bean
@@ -85,7 +90,11 @@ class RateLimitInterceptorTest {
         argumentSet(
             "re-price",
             post("/api/itineraries/{id}/reprice", Cursors.ID),
-            RateLimitedAction.REPRICE));
+            RateLimitedAction.REPRICE),
+        argumentSet(
+            "price calendar",
+            get("/api/itineraries/calendar?firstDate=2027-02-11"),
+            RateLimitedAction.CALENDAR));
   }
 
   /**

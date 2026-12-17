@@ -20,7 +20,7 @@ import org.springframework.web.method.HandlerMethod;
  */
 class RateLimitResponsesTest {
 
-  /** Two limited endpoints and one with no limit. */
+  /** Three limited endpoints and one with no limit. */
   static final class Endpoints {
 
     @RateLimited(RateLimitedAction.SEARCH)
@@ -28,6 +28,9 @@ class RateLimitResponsesTest {
 
     @RateLimited(RateLimitedAction.REPRICE)
     void reprice() {}
+
+    @RateLimited(RateLimitedAction.CALENDAR)
+    void calendar() {}
 
     void status() {}
   }
@@ -61,6 +64,12 @@ class RateLimitResponsesTest {
   void namesTheActionItCounts() throws Exception {
     assertThat(customized("reprice").getResponses().get("429").getDescription())
         .isEqualTo("Too many re-prices from this address; try again after Retry-After");
+  }
+
+  @Test
+  void namesTheCalendarsRequests() throws Exception {
+    assertThat(customized("calendar").getResponses().get("429").getDescription())
+        .isEqualTo("Too many calendar requests from this address; try again after Retry-After");
   }
 
   @Test

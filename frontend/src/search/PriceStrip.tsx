@@ -1,0 +1,52 @@
+import { calendarDay, price } from '../itinerary/format';
+import { firstDayAround } from './days';
+import styles from './PriceStrip.module.css';
+import type { DayFreeFilters } from './searchParams';
+import { usePriceCalendar } from './usePriceCalendar';
+
+interface PriceStripProps {
+  filters: DayFreeFilters;
+  chosen: string;
+  today: string;
+  onPick: (day: string) => void;
+}
+
+export function PriceStrip({ filters, chosen, today, onPick }: PriceStripProps) {
+  const { data: days } = usePriceCalendar(filters, firstDayAround(chosen, today));
+  if (!days) return null;
+  return (
+    <nav aria-label="Prices by day" className={styles.strip}>
+      <ul className={styles.days}>
+        {days.map(({ date, lowestPrice }) => {
+          const label = calendarDay(date);
+          const current = date === chosen ? 'date' : undefined;
+          return (
+            <li key={date} className={styles.day}>
+              {lowestPrice ? (
+                <button
+                  type="button"
+                  className={styles.choice}
+                  aria-current={current}
+                  onClick={() => {
+                    onPick(date);
+                  }}
+                >
+                  <span>{label}</span>
+                  <span className={styles.price}>{price(lowestPrice.amount)}</span>
+                </button>
+              ) : (
+                <span className={styles.empty} aria-current={current}>
+                  <span>{label}</span>
+                  <span className={styles.price}>
+                    <span aria-hidden="true">—</span>
+                    <span className="visually-hidden">no flights</span>
+                  </span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
